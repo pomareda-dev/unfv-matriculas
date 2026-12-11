@@ -1,0 +1,43 @@
+# F1 — Autenticación y usuarios (RF-01, RF-12)
+
+Fase 1 del plan (`docs/planificacion/04-plan-implementacion.md`): Supabase Auth real,
+`app_user` + roles, `/login` con email/contraseña, seed de 5 usuarios demo y guardas de
+rol por ruta. Rama: `feat/f1-autenticacion-usuarios`. El usuario revisa antes de push/PR.
+
+## Specs
+
+- S1: "Supabase Auth (email/contraseña) + `@supabase/ssr`; middleware de sesión."
+- S2: "`app_user` + roles; `/login`; seed de 5 usuarios demo (uno por rol)."
+- S3: "Guardas de rol por ruta (layout server-side)."
+- S4: "Entrega: cada rol entra y cae en su área; roles incorrectos redirigen."
+- S5 (decisión del usuario): RF-12 en F1 = CRUD completo de usuarios en `/admin`:
+  listar, alta con contraseña, detalle, cambiar rol y activar/desactivar.
+- S6 (decisión del usuario): seed vía `npm run db:seed` (script Node con Admin API
+  service-role), idempotente y re-ejecutable.
+- S7 (decisión del usuario): confirmación de email desactivada para la demo
+  (ya es `enable_confirmations: false` en `supabase/config.jsonc`; sin cambio de config).
+- S8 (decisión del usuario): contraseña `Demo1234!` para los 5 usuarios demo
+  (admin@demo, academico@demo, registros@demo, tesoreria@demo, estudiante@demo).
+- S9: mitigar hallazgos advisory de la revisión nativa de F0 (R3-001, R3-002) al
+  reemplazar el stub: sin `in` para validar membresía de enum; el proxy valida sesión
+  real, no mera presencia de cookie.
+- S10: `.env` lo edita el usuario (guard del harness bloquea writes del agente):
+  necesita `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Tasks
+
+| ID | Spec | Ruta | Tarea | Commit |
+| --- | --- | --- | --- | --- |
+| T1 | S1 | inline | Deps `@supabase/ssr` + `@supabase/supabase-js`; clientes Supabase (server/proxy) | — |
+| T2 | S1, S9 | inline | Sesión real: `getSessionUser()` (Supabase + join `app_user`) + access map + proxy real; eliminar stub cookie | — |
+| T3 | S2 | inline | `/login` real (server action `signInWithPassword` + chequeo `app_user`) + logout + errores en español | — |
+| T4 | S6, S7, S8 | inline | `npm run db:seed`: 5 usuarios auth + filas `app_user` enlazadas, idempotente | — |
+| T5 | S3, S4 | inline | Áreas por rol con guard server-side en layout: `/estudiante`, `/registros`, `/academico`, `/tesoreria`, `/admin` | — |
+| T6 | S5 | inline | CRUD usuarios en `/admin` (RF-12): lista, alta, detalle, rol, activar/desactivar | — |
+| T7 | S1-S4 | inline | Tests + verificación e2e local (login por rol, redirect de rol incorrecto) + cierre | — |
+
+## Log
+
+- L1: "Implementa la Fase 1 de @docs/planificacion/04-plan-implementacion.md en una nueva rama y haz los commits, lo voy a revisar antes del push y PR. Hazme todas las preguntas necesarias."
+- L2 (decisiones del usuario): RF-12 con CRUD completo en F1; seed por script npm con Admin API; confirmación de email desactivada (ya estaba en config local); `Demo1234!` para los 5 demo. `.env` queda a cargo del usuario (S10).
