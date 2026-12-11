@@ -62,6 +62,22 @@ describe('resolveAccess', () => {
     })
   })
 
+  it('keeps the bank webhook open to anonymous callers (RN-09, F6)', () => {
+    // El banco notifica los pagos sin sesión de la universidad: la única
+    // autenticación del webhook es la firma HMAC del payload (S10).
+    expect(resolveAccess('/api/webhook/banco', null)).toEqual(ALLOW)
+    for (const role of Object.values(UserRole)) {
+      expect(resolveAccess('/api/webhook/banco', role)).toEqual(ALLOW)
+    }
+  })
+
+  it('still protects other API paths for anonymous callers', () => {
+    expect(resolveAccess('/api/otro', null)).toEqual({
+      kind: 'redirect',
+      to: '/login',
+    })
+  })
+
   it('redirects signed-in users away from /login to their area', () => {
     expect(resolveAccess('/login', UserRole.TREASURY)).toEqual({
       kind: 'redirect',

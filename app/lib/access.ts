@@ -7,6 +7,13 @@ import { UserRole } from '@/app/generated/prisma/enums'
 
 export const PUBLIC_PATHS = ['/', '/login'] as const
 
+/**
+ * API prefixes open to anonymous callers. The bank webhook (RN-09, F6) is
+ * called by the demo bank with no university session: its only
+ * authentication is the HMAC signature verified inside the route.
+ */
+export const PUBLIC_API_PREFIXES = ['/api/webhook'] as const
+
 /** Where each role lands after login (F1 deliverable: each role reaches its area). */
 export const ROLE_HOME: Record<UserRole, string> = {
   [UserRole.STUDENT]: '/estudiante',
@@ -57,6 +64,14 @@ export function resolveAccess(
   }
 
   if ((PUBLIC_PATHS as readonly string[]).includes(pathname)) {
+    return { kind: 'allow' }
+  }
+
+  if (
+    PUBLIC_API_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
     return { kind: 'allow' }
   }
 
