@@ -12,8 +12,9 @@ presencial de Registraduría, con tests de integración contra una base
 dedicada (incluido el test concurrente de la última vacante). **F6 (pagos
 y banco demo, RF-08/09/10) completada en la rama `feat/f6-pagos`**:
 código de pago con reintentos, webhook del banco demo firmado con HMAC y
-`/tesoreria` para supervisar los pagos. El resto llega en las fases F7–F8
-del
+`/tesoreria` para supervisar los pagos. **F7 (estado y ficha, RF-11)
+completada en la rama `feat/f7-estado-ficha`**: dashboard del estudiante
+con timeline y ficha de matrícula imprimible. Resta F8 (despliegue) del
 [plan de implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
@@ -308,6 +309,36 @@ Rama: `feat/f6-pagos`. Orden sugerido, de mayor a menor riesgo:
 Fuera de alcance en F6 (llegan en F7+): dashboard del estudiante con
 estado y timeline, ficha imprimible, despliegue.
 
+## Cómo revisar la Fase 7
+
+Rama: `feat/f7-estado-ficha`. Orden sugerido, de mayor a menor riesgo:
+
+1. **Guardas de la ficha** — `app/lib/ficha.ts`:
+   `getConfirmedEnrollmentForStudent` exige dueño + `CONFIRMED`; una
+   matrícula ajena o no confirmada devuelve null (indistinguible de una
+   inexistente, sin filtración entre estudiantes) y la página responde
+   404 vía `notFound()`. Sin `?matricula=`, sirve la última `CONFIRMED`.
+   De los pagos solo se muestra el `VALIDATED` (los rechazados son
+   histórico). Tests: `test/integration/ficha.test.ts` (10 casos:
+   dueño/no-dueño, tres estados no confirmados, código inexistente,
+   default última confirmada).
+2. **Dashboard del estudiante** — `app/estudiante/page.tsx` +
+   `app/lib/estado.ts` / `app/lib/estado-queries.ts`: timeline
+   reconstruido sin timestamps (orden lógico: registro → intentos de pago
+   por `id` con nota de reintento → cierre según estado actual). La página
+   es read-only: no genera códigos de pago (eso lo hace
+   `/estudiante/matricula`); sin fila de pago muestra el link de fallback.
+   Link a `/estudiante/ficha?matricula=<code>` solo con `CONFIRMED`.
+3. **Chrome compartido** — `app/components/area-shell.tsx` +
+   `app/globals.css`: solo variantes `print:` y un bloque `@media print`
+   nuevo; cero cambio visual en pantalla para cualquier área.
+4. **Gaps documentados** (`odd/tasks/f7-estado-y-ficha.md`):
+   `Student` no tiene campo plan (la ficha muestra escuela);
+   `Enrollment`/`Payment` sin timestamps (timeline sin fechas); el
+   recorrido E2E §2.5 completo se verifica en F8 con el despliegue.
+5. **Checks** — `npm test` (125/125), `npm run test:integration`
+   (19 casos nuevos F7), `npx tsc --noEmit`, `npm run build`.
+
 ## Estructura del repo
 
 | Ruta | Contenido |
@@ -322,7 +353,9 @@ estado y timeline, ficha imprimible, despliegue.
 
 ## Próximos pasos
 
-- **F7 — Estado y ficha**: dashboard del estudiante con estado y timeline,
-  ficha de matrícula imprimible.
+- **F8 — Despliegue y pulido**: migraciones + seed en Supabase prod, env
+  vars en Vercel, deploy, landing pública y smoke test del recorrido
+  §2.5 completo (login → oferta → selección → validación → código de pago
+  → banco demo → webhook → confirmación → ficha imprimible).
 - El roadmap completo con entregables por fase está en
   `docs/planificacion/04-plan-implementacion.md`.

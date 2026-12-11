@@ -21,8 +21,8 @@ export function AreaShell({
   children: ReactNode
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
+    <div className="flex min-h-screen flex-col bg-gray-50 print:min-h-0 print:bg-white">
+      <header className="border-b border-gray-200 bg-white print:hidden">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-baseline gap-3">
             <Link href="/" className="text-sm font-medium text-blue-600">
@@ -46,7 +46,7 @@ export function AreaShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8 print:max-w-none print:px-0 print:py-0">{children}</main>
     </div>
   )
 }

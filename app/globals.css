@@ -24,3 +24,27 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ── Impresión (F7, S9) ──────────────────────────────────────────────
+   La ficha imprimible (/estudiante/ficha) se imprime en papel: fondo
+   blanco legible, sin el chrome del área (header y botones quedan
+   ocultos con las variantes `print:hidden`) y sin cortes de página
+   dentro de la ficha ni de sus filas. Ninguna regla de acá aplica en
+   pantalla. */
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #000000;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .print-card,
+  table,
+  tr {
+    break-inside: avoid;
+  }
+}
