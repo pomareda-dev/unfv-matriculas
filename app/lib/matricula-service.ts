@@ -56,14 +56,19 @@ function normalizeSectionIds(sectionIds: bigint[]): bigint[] {
 
 /**
  * Carrera concurrente sobre unique(student_id, term_id): dos envíos del
- * mismo estudiante pasan el chequeo previo y chocan en el INSERT. El
- * constraint gana siempre; se mapea al rechazo de unicidad.
+ * mismo estudiante con secciones DISJINTAS no comparten lock y chocan en
+ * el INSERT. En el INSERT de enrollment tanto student_id_term_id como
+ * enrollment_code_key (el código deriva de estudiante+ciclo) significan
+ * exactamente esta colisión; se detectan por nombre para no tragarse
+ * violaciones de unicidad ajenas. El resto de errores se propagan.
  */
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    /P2002|23505|duplicate key|unique constraint/i.test(error.message)
-  )
+function isConcurrentEnrollmentViolation(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  const message = error.message
+  const isUnique = /P2002|23505|duplicate key|unique constraint/i.test(message)
+  const isEnrollmentCollision =
+    /enrollment_student_id_term_id_key|studentId_termId|enrollment_code_key/i.test(message)
+  return isUnique && isEnrollmentCollision
 }
 
 export async function registerEnrollment(
@@ -100,21 +105,10 @@ export async function registerEnrollment(
         )
       }
 
-      // ── Unicidad: una matrícula por estudiante y ciclo ─────────────────
-      const existing = await tx.enrollment.findUnique({
-        where: { studentId_termId: { studentId: input.studentId, termId: input.termId } },
-      })
-      if (existing !== null) {
-        return reject(
-          'UNICIDAD',
-          `Ya existe una matrícula del estudiante en el ciclo ${term.code}.`,
-        )
-      }
-
-      // ── RN-06: bloqueo de fila por sección, en orden ascendente de id ──
-      // El lock se toma ANTES de contar: dos matrículas concurrentes que
-      // comparten sección se serializan aquí y el segundo recuenta con los
-      // ítems del primero ya confirmados por el commit del primero.
+      // ── RN-06: bloqueo de fila por sección, en orden ascendente de id ───
+      // El lock se toma ANTES de contar y ANTES del chequeo de existencia:
+      // así, dos envíos del mismo estudiante que comparten sección se
+      // serializan y el segundo VE la matrícula del primero ya commiteada.
       for (const sectionId of sectionIds) {
         const locked = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM "section" WHERE id = ${sectionId.toString()} FOR UPDATE
@@ -125,6 +119,19 @@ export async function registerEnrollment(
             'Alguna sección seleccionada no existe o no pertenece al ciclo.',
           )
         }
+      }
+
+      // ── Unicidad: una matrícula por estudiante y ciclo ─────────────────
+      // Después del lock: en la carrera del doble envío, el perdedor ya ve
+      // la matrícula del ganador y rechaza con el mensaje correcto.
+      const existing = await tx.enrollment.findUnique({
+        where: { studentId_termId: { studentId: input.studentId, termId: input.termId } },
+      })
+      if (existing !== null) {
+        return reject(
+          'UNICIDAD',
+          `Ya existe una matrícula del estudiante en el ciclo ${term.code}.`,
+        )
       }
 
       const sections = await tx.section.findMany({
@@ -246,7 +253,7 @@ export async function registerEnrollment(
       }
     })
   } catch (error) {
-    if (isUniqueViolation(error)) {
+    if (isConcurrentEnrollmentViolation(error)) {
       return reject('UNICIDAD', 'Ya existe una matrícula del estudiante en este ciclo.')
     }
     throw error
