@@ -443,7 +443,7 @@ describe('registerEnrollment — selección inválida', () => {
     const result = await registerEnrollment({
       studentId: student.id,
       termId: term.id,
-      sectionIds: [999n],
+      sectionIds: [BigInt(999)],
     })
 
     expect(result).toMatchObject({ ok: false, rule: 'SELECCION' })

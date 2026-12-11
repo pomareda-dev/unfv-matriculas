@@ -173,8 +173,8 @@ describe('findDuplicatedCourseSections (unicidad: un curso, una sección)', () =
   it('returns null when each course appears once', () => {
     expect(
       findDuplicatedCourseSections([
-        { courseCode: 'C1', sectionCode: 'A' },
-        { courseCode: 'C2', sectionCode: 'B' },
+        { courseCode: 'C1' },
+        { courseCode: 'C2' },
       ]),
     ).toBeNull()
   })
@@ -182,9 +182,9 @@ describe('findDuplicatedCourseSections (unicidad: un curso, una sección)', () =
   it('returns the course code taken by two sections', () => {
     expect(
       findDuplicatedCourseSections([
-        { courseCode: 'C1', sectionCode: 'A' },
-        { courseCode: 'C1', sectionCode: 'B' },
-        { courseCode: 'C2', sectionCode: 'C' },
+        { courseCode: 'C1' },
+        { courseCode: 'C1' },
+        { courseCode: 'C2' },
       ]),
     ).toBe('C1')
   })
