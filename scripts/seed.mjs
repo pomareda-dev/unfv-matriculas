@@ -1,5 +1,6 @@
-// Seed de usuarios demo para Supabase Auth + app_user (F1, S2/S6/S8) y de la
-// oferta académica (F2/T7, S3).
+// Seed de usuarios demo para Supabase Auth + app_user (F1, S2/S6/S8), de la
+// oferta académica (F2/T7, S3) y de estudiantes demo con su usuario auth
+// (F3/T4, S4).
 //
 // Uso: npm run db:seed
 // Requiere en .env:
@@ -12,7 +13,9 @@
 // se sincroniza (upsert por email) con authUserId y el rol correspondiente.
 // La oferta académica se aplica después con `prisma db execute` sobre
 // scripts/seed-academic.sql (upserts por código; secciones y horarios del ciclo
-// 2026-I se recrean).
+// 2026-I se recrean). Los estudiantes demo se siembran al final, porque su
+// escuela se resuelve por código desde `professional_school` (nunca ids fijos):
+// auth user → app_user (upsert por email) → student (upsert por studentCode).
 
 import 'dotenv/config'
 
@@ -40,6 +43,82 @@ const DEMO_USERS = [
   { email: 'registros@demo', role: 'REGISTRAR' },
   { email: 'tesoreria@demo', role: 'TREASURY' },
   { email: 'estudiante@demo', role: 'STUDENT' },
+]
+
+// F3/T4 (S4): ~10 estudiantes ficticios repartidos entre las dos escuelas
+// sembradas por scripts/seed-academic.sql (IS y ADM). El id de la escuela se
+// resuelve por `code` en tiempo de ejecución.
+const DEMO_STUDENTS = [
+  {
+    studentCode: '20230001',
+    email: 'student01@demo',
+    firstName: 'Ana Lucía',
+    lastName: 'Quispe Huamán',
+    schoolCode: 'IS',
+  },
+  {
+    studentCode: '20230002',
+    email: 'student02@demo',
+    firstName: 'Luis Fernando',
+    lastName: 'Ramos Cárdenas',
+    schoolCode: 'IS',
+  },
+  {
+    studentCode: '20230003',
+    email: 'student03@demo',
+    firstName: 'María Fernanda',
+    lastName: 'Torres Salazar',
+    schoolCode: 'ADM',
+  },
+  {
+    studentCode: '20230004',
+    email: 'student04@demo',
+    firstName: 'Jorge Andrés',
+    lastName: 'Palomino Rojas',
+    schoolCode: 'IS',
+  },
+  {
+    studentCode: '20230005',
+    email: 'student05@demo',
+    firstName: 'Carmen Rosa',
+    lastName: 'Delgado Vílchez',
+    schoolCode: 'ADM',
+  },
+  {
+    studentCode: '20230006',
+    email: 'student06@demo',
+    firstName: 'Diego Alonso',
+    lastName: 'Herrera Paredes',
+    schoolCode: 'IS',
+  },
+  {
+    studentCode: '20230007',
+    email: 'student07@demo',
+    firstName: 'Valeria Sofía',
+    lastName: 'Chávez Mendoza',
+    schoolCode: 'ADM',
+  },
+  {
+    studentCode: '20230008',
+    email: 'student08@demo',
+    firstName: 'Ricardo Manuel',
+    lastName: 'Aponte Suárez',
+    schoolCode: 'IS',
+  },
+  {
+    studentCode: '20230009',
+    email: 'student09@demo',
+    firstName: 'Patricia Elena',
+    lastName: 'Núñez Bermúdez',
+    schoolCode: 'ADM',
+  },
+  {
+    studentCode: '20230010',
+    email: 'student10@demo',
+    firstName: 'Sebastián Eduardo',
+    lastName: 'Ríos Aguilar',
+    schoolCode: 'ADM',
+  },
 ]
 
 // Service role: solo para seeding/ADMIN; nunca en código de cliente.
@@ -92,6 +171,115 @@ async function listAuthUsers() {
   }
 }
 
+// Los ids de escuela salen de la BD (sembrada por seed-academic.sql), nunca de
+// constantes: así el seed sirve igual en local y en la nube.
+async function schoolIdByCode() {
+  const { data, error } = await supabase
+    .from('professional_school')
+    .select('id,code')
+  if (error !== null) {
+    throw new Error(`professional_school select: ${error.message}`)
+  }
+  return new Map(data.map((school) => [school.code, school.id]))
+}
+
+// F3/T4 (S4): estudiantes demo con cuenta auth propia. Idempotente: el usuario
+// auth se crea o se le restaura la contraseña demo, `app_user` se sincroniza por
+// email y `student` se actualiza por studentCode.
+async function seedDemoStudents(byEmail) {
+  console.log('\n→ Estudiantes demo (F3, S4)…')
+  const schoolIds = await schoolIdByCode()
+
+  for (const {
+    studentCode,
+    email,
+    firstName,
+    lastName,
+    schoolCode,
+  } of DEMO_STUDENTS) {
+    const schoolId = schoolIds.get(schoolCode)
+    if (schoolId === undefined) {
+      throw new Error(
+        `Escuela ${schoolCode} no encontrada en professional_school. ` +
+          'Corré el seed de oferta académica antes del de estudiantes.',
+      )
+    }
+
+    let authUserId = byEmail.get(email)?.id ?? null
+
+    if (authUserId === null) {
+      const { data, error } = await supabase.auth.admin.createUser({
+        email,
+        password: DEMO_PASSWORD,
+        email_confirm: true, // confirmación desactivada para la demo (S7)
+      })
+      if (error !== null) throw new Error(`createUser(${email}): ${error.message}`)
+      authUserId = data.user.id
+      byEmail.set(email, data.user)
+      console.log(`+ auth user creado: ${email}`)
+    } else {
+      // Re-ejecución: restaurar credenciales conocidas de la demo.
+      const { error } = await supabase.auth.admin.updateUserById(authUserId, {
+        password: DEMO_PASSWORD,
+        email_confirm: true,
+      })
+      if (error !== null) {
+        throw new Error(`updateUserById(${email}): ${error.message}`)
+      }
+      console.log(`~ auth user actualizado: ${email}`)
+    }
+
+    const { error: appUserError } = await supabase.from('app_user').upsert(
+      {
+        email,
+        role: 'STUDENT',
+        authUserId,
+        active: true,
+      },
+      { onConflict: 'email' },
+    )
+    if (appUserError !== null) {
+      throw new Error(`app_user upsert(${email}): ${appUserError.message}`)
+    }
+
+    const { data: appUser, error: appUserReadError } = await supabase
+      .from('app_user')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle()
+    if (appUserReadError !== null) {
+      throw new Error(`app_user select(${email}): ${appUserReadError.message}`)
+    }
+    if (appUser === null) {
+      throw new Error(`app_user no encontrado tras el upsert: ${email}`)
+    }
+
+    const { error: studentError } = await supabase.from('student').upsert(
+      {
+        studentCode,
+        firstName,
+        lastName,
+        schoolId,
+        userId: appUser.id,
+        status: 'ENABLED',
+      },
+      { onConflict: 'studentCode' },
+    )
+    if (studentError !== null) {
+      throw new Error(`student upsert(${studentCode}): ${studentError.message}`)
+    }
+    console.log(
+      `  · estudiante listo: ${studentCode} → ${firstName} ${lastName} ` +
+        `(${schoolCode}, ENABLED)`,
+    )
+  }
+
+  console.log(
+    `\nSeed de estudiantes completo: ${DEMO_STUDENTS.length} estudiantes demo ` +
+      '(auth + app_user + student).',
+  )
+}
+
 async function seed() {
   const existing = await listAuthUsers()
   const byEmail = new Map(existing.map((user) => [user.email, user]))
@@ -137,7 +325,12 @@ async function seed() {
 
   seedAcademicOffer()
 
-  console.log('\nSeed completo: usuarios demo + oferta académica 2026-I.')
+  await seedDemoStudents(byEmail)
+
+  console.log(
+    '\nSeed completo: usuarios demo + oferta académica 2026-I + ' +
+      `${DEMO_STUDENTS.length} estudiantes demo.`,
+  )
 }
 
 seed().catch((error) => {
