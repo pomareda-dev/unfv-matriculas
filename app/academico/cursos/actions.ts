@@ -47,8 +47,9 @@ function readInteger(formData: FormData, key: string): number | null {
   return Number.isSafeInteger(value) ? value : null
 }
 
-// Prerequisites arrive as repeated form entries; duplicates collapse and any
-// malformed entry is rejected instead of silently ignored.
+// Los prerrequisitos llegan como entradas repetidas del formulario; los
+// duplicados se colapsan y cualquier entrada mal formada se rechaza en vez de
+// ignorarse en silencio.
 function readPrerequisiteIds(formData: FormData): number[] | null {
   const ids = new Set<number>()
   for (const entry of formData.getAll('prerequisiteIds')) {
@@ -101,8 +102,9 @@ function parseCourseInput(formData: FormData): CourseInput | { error: string } {
   return { curriculumId, code, name, credits, cycleLevel, prerequisiteIds }
 }
 
-// Database-backed checks that need the current offer state: the plan exists,
-// the code is free, prerequisites share the plan and never close a cycle.
+// Chequeos contra la base que necesitan el estado actual de la oferta: el plan
+// existe, el código está libre, los prerrequisitos son del mismo plan y nunca
+// cierran un ciclo.
 async function validateCourseInput(
   input: CourseInput,
   editingCourseId: number | null,
@@ -139,11 +141,11 @@ async function validateCourseInput(
     return 'Los prerrequisitos deben pertenecer al mismo plan de estudios.'
   }
 
-  // A brand-new course cannot close a cycle: no other course depends on it yet.
+  // Un curso recién creado no puede cerrar un ciclo: ningún otro curso depende de él aún.
   if (editingCourseId === null) return null
 
-  // Adjacency of the plan's existing "requires" edges, excluding the edited
-  // course's own outgoing edges because they are about to be replaced.
+  // Adyacencia de las aristas «requiere» existentes en el plan, excluyendo las
+  // aristas salientes del propio curso editado porque están por reemplazarse.
   const edges = await prisma.coursePrerequisite.findMany({
     where: {
       course: { curriculumId: BigInt(input.curriculumId) },
@@ -173,8 +175,8 @@ async function validateCourseInput(
   return null
 }
 
-// One transaction per save: the course row and its prerequisite set change
-// together, so a failure leaves the previous offer untouched.
+// Una transacción por guardado: la fila del curso y su conjunto de
+// prerrequisitos cambian juntos, así un fallo deja intacta la oferta previa.
 async function persistCourse(
   input: CourseInput,
   editingCourseId: number | null,
@@ -216,7 +218,7 @@ async function persistCourse(
   })
 }
 
-/** Create a course of a study plan, with its prerequisite set (RF-04). */
+/** Crea un curso de un plan de estudios con su conjunto de prerrequisitos (RF-04). */
 export async function createCourse(
   _prevState: CourseActionState,
   formData: FormData,
@@ -235,7 +237,7 @@ export async function createCourse(
   redirect(COURSES_PATH)
 }
 
-/** Update a course and replace its prerequisite set atomically (RF-04). */
+/** Actualiza un curso y reemplaza su conjunto de prerrequisitos de forma atómica (RF-04). */
 export async function updateCourse(
   _prevState: CourseActionState,
   formData: FormData,
@@ -268,8 +270,8 @@ export async function updateCourse(
 }
 
 /**
- * Delete a course only when nothing depends on it (S5): no sections, no
- * prerequisites of its own and no course using it as a prerequisite.
+ * Elimina un curso solo cuando nada depende de él (S5): sin secciones, sin
+ * prerrequisitos propios y sin ningún curso que lo use como prerrequisito.
  */
 export async function deleteCourse(
   _prevState: CourseActionState,

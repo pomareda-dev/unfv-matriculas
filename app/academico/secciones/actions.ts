@@ -32,9 +32,9 @@ type ScheduleSlotInput = { weekday: number; start: string; end: string }
 type ParsedSection = { fields: SectionFields; slots: ScheduleSlotInput[] }
 
 /**
- * Schedule rows travel as indexed fields slot_<n>_weekday/start/end, so the
- * client can append and remove rows freely. Parsing stops at the first index
- * that carries none of the three fields.
+ * Las filas de horario viajan como campos indexados slot_<n>_weekday/start/end,
+ * así el cliente puede agregar y quitar filas libremente. El parseo se detiene
+ * en el primer índice que no trae ninguno de los tres campos.
  */
 function parseScheduleSlots(formData: FormData): ScheduleSlotInput[] {
   const slots: ScheduleSlotInput[] = []
@@ -56,8 +56,8 @@ function parseScheduleSlots(formData: FormData): ScheduleSlotInput[] {
   return slots
 }
 
-// schedule_slot.startTime/endTime are Time columns exposed as DateTime, so
-// Prisma needs Date values; the UTC epoch preserves the wall-clock time.
+// schedule_slot.startTime/endTime son columnas Time expuestas como DateTime, así
+// que Prisma necesita valores Date; la época UTC conserva la hora de reloj.
 function toTimeDate(value: string): Date {
   return new Date(`1970-01-01T${value}:00.000Z`)
 }
@@ -92,7 +92,7 @@ async function parseSection(
       error: `El nombre del docente no puede superar los ${TEACHER_MAX_LENGTH} caracteres.`,
     }
   }
-  // Integer only: "1.5" or "abc" are rejected, not truncated.
+  // Solo enteros: «1.5» o «abc» se rechazan, no se truncan.
   if (
     !/^\d+$/.test(totalSlotsRaw) ||
     totalSlots < MIN_TOTAL_SLOTS ||
@@ -127,8 +127,8 @@ async function parseSection(
 }
 
 /**
- * Create a section (RF-04) with its schedule slots in one transaction.
- * S5: section.code is unique per (course, term); the DB does not enforce it.
+ * Crea una sección (RF-04) con sus horarios en una sola transacción.
+ * S5: section.code es único por (curso, ciclo); la base no lo impone.
  */
 export async function createSection(
   _prevState: SectionActionState,
@@ -178,8 +178,8 @@ export async function createSection(
 }
 
 /**
- * Update a section and replace its schedule slots atomically: the old slots
- * are deleted and the submitted rows recreated in the same transaction.
+ * Actualiza una sección y reemplaza sus horarios de forma atómica: los horarios
+ * viejos se borran y las filas enviadas se recrean en la misma transacción.
  */
 export async function updateSection(
   _prevState: SectionActionState,
@@ -244,8 +244,8 @@ export async function updateSection(
 }
 
 /**
- * Delete a section. S5/RF-04: blocked with a friendly Spanish error while
- * enrollments reference it (enrollment_item.sectionId).
+ * Elimina una sección. S5/RF-04: se bloquea con un mensaje de error amable en
+ * español mientras haya matrículas que la referencien (enrollment_item.sectionId).
  */
 export async function deleteSection(
   _prevState: SectionActionState,
@@ -274,7 +274,7 @@ export async function deleteSection(
     }
   }
 
-  // schedule_slot.sectionId is ON DELETE RESTRICT, so slots go first.
+  // schedule_slot.sectionId es ON DELETE RESTRICT, así que los horarios van primero.
   await prisma.$transaction([
     prisma.scheduleSlot.deleteMany({ where: { sectionId } }),
     prisma.section.delete({ where: { id: sectionId } }),

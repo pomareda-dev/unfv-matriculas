@@ -6,8 +6,8 @@ import { TERM_STATUS_LABELS } from '../ciclos/term-format'
 import type { SectionOption } from './section-format'
 
 /**
- * Select options for the section forms. Ids stay strings so BigInt never
- * crosses the server/client boundary.
+ * Opciones de selector para los formularios de sección. Los ids quedan como
+ * texto para que los BigInt nunca crucen el límite servidor/cliente.
  */
 export async function loadSectionOptions(): Promise<{
   courseOptions: SectionOption[]

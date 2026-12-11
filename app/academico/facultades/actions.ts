@@ -22,9 +22,9 @@ function parseId(value: FormDataEntryValue | null): number | null {
 }
 
 /**
- * Create a faculty (RF-04). Caller must be ACADEMIC; unique code is checked
- * before insert so the demo gets a friendly Spanish message instead of a
- * Prisma unique-constraint error.
+ * Crea una facultad (RF-04). Quien llama debe ser ACADEMIC; el código único se
+ * verifica antes del insert para que la demo reciba un mensaje amable en
+ * español en vez de un error de restricción única de Prisma.
  */
 export async function createFaculty(
   _prevState: FacultyActionState,
@@ -60,8 +60,8 @@ export async function createFaculty(
 }
 
 /**
- * Update a faculty's code and name (RF-04). The duplicate check ignores the
- * row being edited.
+ * Actualiza el código y el nombre de una facultad (RF-04). La verificación de
+ * duplicados ignora la fila que se está editando.
  */
 export async function updateFaculty(
   _prevState: FacultyActionState,
@@ -110,9 +110,9 @@ export async function updateFaculty(
 }
 
 /**
- * Delete a faculty (RF-04, S5): blocked with a friendly Spanish message while
- * it still has professional schools attached, which would otherwise violate
- * the foreign key.
+ * Elimina una facultad (RF-04, S5): se bloquea con un mensaje amable en español
+ * mientras tenga escuelas profesionales asociadas, lo que de otro modo violaría
+ * la clave foránea.
  */
 export async function deleteFaculty(
   _prevState: FacultyActionState,

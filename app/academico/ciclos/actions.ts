@@ -13,9 +13,9 @@ const STATUS_VALUES = new Set<string>(Object.values(AcademicTermStatus))
 
 const CODE_MAX_LENGTH = 20
 
-// Amounts accept up to two decimals and must be greater than zero,
-// e.g. "350", "350.5", "350.50" — never "0" or "0.00" (RN-08 copies this
-// fee into every enrollment of the term).
+// Los montos aceptan hasta dos decimales y deben ser mayores que cero,
+// p. ej. «350», «350.5», «350.50» — nunca «0» ni «0.00» (RN-08 copia este
+// importe en cada matrícula del ciclo).
 const FEE_PATTERN = /^\d+(\.\d{1,2})?$/
 
 const FEE_ERROR = 'El importe debe ser un número mayor que 0 (hasta 2 decimales).'
@@ -27,7 +27,7 @@ function parseStatus(value: FormDataEntryValue | null): AcademicTermStatus | nul
   return value as AcademicTermStatus
 }
 
-/** Dates arrive as YYYY-MM-DD from <input type="date">; store UTC midnight. */
+/** Las fechas llegan como YYYY-MM-DD desde <input type="date">; se guardan a medianoche UTC. */
 function toDate(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`)
 }
@@ -35,8 +35,8 @@ function toDate(value: string): Date {
 export type TermActionState = { error: string } | null
 
 /**
- * Create an academic term (RF-04): enrollment window, fee and status.
- * Caller must be ACADEMIC.
+ * Crea un ciclo académico (RF-04): ventana de matrícula, importe y estado.
+ * Quien llama debe ser ACADEMIC.
  */
 export async function createTerm(
   _prevState: TermActionState,
@@ -89,7 +89,7 @@ export async function createTerm(
 }
 
 /**
- * Update an academic term's code, enrollment window, fee and status.
+ * Actualiza el código, la ventana de matrícula, el importe y el estado de un ciclo académico.
  */
 export async function updateTerm(
   _prevState: TermActionState,
@@ -153,8 +153,9 @@ export async function updateTerm(
 }
 
 /**
- * Delete an academic term. S5: deletion is blocked with a friendly Spanish
- * error while the term still owns sections or enrollments (FK dependencies).
+ * Elimina un ciclo académico. S5: el borrado se bloquea con un mensaje de error
+ * amable en español mientras el ciclo todavía tenga secciones o matrículas
+ * (dependencias de clave foránea).
  */
 export async function deleteTerm(
   _prevState: TermActionState,
