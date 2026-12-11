@@ -46,6 +46,14 @@ export async function getEnrollmentForStudentTerm(studentId: bigint, termId: big
   })
 }
 
+/** Estudiante por su código (matrícula presencial de REGISTRAR, RF-07). */
+export async function getStudentByCode(studentCode: string) {
+  return prisma.student.findFirst({
+    where: { studentCode },
+    include: { school: true },
+  })
+}
+
 /** Detalle de una matrícula por su código (vista de REGISTRAR en F6+). */
 export async function getEnrollmentByCode(code: string) {
   return prisma.enrollment.findUnique({
