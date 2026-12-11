@@ -8,9 +8,9 @@ import { ROLE_HOME } from './access'
 import { getSessionUser, type SessionUser } from './session'
 
 /**
- * Server-side role guard for area layouts (S3). Anonymous users go to
- * /login; a signed-in user with the wrong role is redirected to their
- * own area home (S4: "roles incorrectos redirigen").
+ * Guarda de rol del lado del servidor para los layouts de área (S3). Los
+ * usuarios anónimos van a /login; un usuario con sesión y rol incorrecto se
+ * redirige a la home de su propia área (S4: «roles incorrectos redirigen»).
  */
 export async function requireRole(area: UserRole): Promise<SessionUser> {
   const user = await getSessionUser()

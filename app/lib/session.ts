@@ -8,9 +8,9 @@ import { prisma } from './db'
 import { createSupabaseServerClient } from './supabase/server'
 
 /**
- * Real session (F1): the Supabase Auth user validated against the
- * `app_user` table, which is the single source of truth for roles.
- * An auth user without an active app_user row has no access.
+ * Sesión real (F1): el usuario de Supabase Auth validado contra la tabla
+ * `app_user`, que es la única fuente de verdad de los roles. Un usuario auth
+ * sin fila activa en app_user no tiene acceso.
  */
 
 export type SessionUser = {
@@ -23,7 +23,7 @@ export type SessionUser = {
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createSupabaseServerClient()
 
-  // getUser() revalidates the JWT with the auth server (no trusted cookie).
+  // getUser() revalida el JWT contra el servidor de auth (no confía en la cookie).
   const {
     data: { user },
   } = await supabase.auth.getUser()

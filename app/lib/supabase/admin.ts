@@ -3,9 +3,9 @@ import 'server-only'
 import { createClient } from '@supabase/supabase-js'
 
 /**
- * Supabase client with the service role key, for ADMIN server actions only
- * (user management, RF-12). Never import from client components: the
- * secret key bypasses RLS.
+ * Cliente de Supabase con la service role key, solo para server actions de
+ * ADMIN (gestión de usuarios, RF-12). Nunca se importa desde componentes de
+ * cliente: la clave secreta omite RLS.
  */
 export function createSupabaseAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''

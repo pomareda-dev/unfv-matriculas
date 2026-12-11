@@ -4,9 +4,9 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { assertSupabaseEnv, SUPABASE_ANON_KEY, SUPABASE_URL } from './config'
 
 /**
- * Supabase client for proxy.ts (Next 16 file convention).
- * Reads cookies from the incoming request and writes refreshed tokens
- * onto the outgoing response, per the @supabase/ssr middleware pattern.
+ * Cliente de Supabase para proxy.ts (convención de archivos de Next 16).
+ * Lee las cookies de la request entrante y escribe los tokens renovados
+ * sobre la response saliente, según el patrón de middleware de @supabase/ssr.
  */
 export function createSupabaseProxyClient(request: NextRequest) {
   assertSupabaseEnv()
@@ -29,6 +29,6 @@ export function createSupabaseProxyClient(request: NextRequest) {
     },
   })
 
-  // Callers must read getResponse() AFTER awaiting auth calls: setAll above
+  // Quien llama debe leer getResponse() DESPUÉS de esperar las llamadas de auth (setAll de arriba)
   return { client, getResponse: () => response }
 }

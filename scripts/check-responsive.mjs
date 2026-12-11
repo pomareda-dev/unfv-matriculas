@@ -4,21 +4,42 @@
 //
 // Uso: node scripts/check-responsive.mjs [baseUrl]
 //   baseUrl por defecto: http://localhost:3000
-// Con CHECK_AUTH=1 entra primero con la cuenta demo del estudiante y
-// revisa también las rutas autenticadas del área.
+// CHECK_ROLE=<estudiante|academico|registros|tesoreria|admin> entra con esa
+//   cuenta demo y revisa las rutas autenticadas del rol.
+//
+// Nota: /estudiante/ficha responde 404 por diseño sin una matrícula
+// CONFIRMED (F7, S5); se verifica en el smoke test con datos reales.
 
 import { chromium } from 'playwright'
 
 const BASE_URL = process.argv[2] ?? 'http://localhost:3000'
-const AUTH = process.env.CHECK_AUTH === '1'
+const ROLE = process.env.CHECK_ROLE ?? 'estudiante'
 
-const PUBLIC_ROUTES = ['/', '/login']
-const AUTH_ROUTES = [
-  '/estudiante',
-  '/estudiante/oferta',
-  '/estudiante/matricula',
-  '/estudiante/ficha',
-]
+const PUBLIC_ROUTES = ['/', '/login', '/banco-demo']
+
+const ROLE_ROUTES = {
+  estudiante: ['/estudiante', '/estudiante/oferta', '/estudiante/matricula'],
+  academico: [
+    '/academico',
+    '/academico/facultades',
+    '/academico/escuelas',
+    '/academico/planes',
+    '/academico/cursos',
+    '/academico/ciclos',
+    '/academico/secciones',
+  ],
+  registros: ['/registros', '/registros/estudiantes', '/registros/matricula'],
+  tesoreria: ['/tesoreria'],
+  admin: ['/admin', '/admin/usuarios'],
+}
+
+const ROLE_EMAIL = {
+  estudiante: 'estudiante@demo',
+  academico: 'academico@demo',
+  registros: 'registros@demo',
+  tesoreria: 'tesoreria@demo',
+  admin: 'admin@demo',
+}
 
 const VIEWPORTS = [
   { name: 'mobile', width: 375, height: 812 },
@@ -71,16 +92,13 @@ async function checkRoute(page, route, viewport) {
 }
 
 async function main() {
-  const routes = [...PUBLIC_ROUTES]
-  if (AUTH) routes.push(...AUTH_ROUTES)
+  const routes = [...PUBLIC_ROUTES, ...ROLE_ROUTES[ROLE]]
 
   const browser = await chromium.launch()
   const context = await browser.newContext()
   const page = await context.newPage()
 
-  if (AUTH) {
-    await login(page, 'estudiante@demo')
-  }
+  await login(page, ROLE_EMAIL[ROLE])
 
   let failures = 0
   for (const route of routes) {
@@ -99,10 +117,10 @@ async function main() {
 
   await browser.close()
   if (failures > 0) {
-    console.error(`\n${failures} chequeo(s) con problemas`)
+    console.error(`\n${failures} chequeo(s) con problemas (rol ${ROLE})`)
     process.exit(1)
   }
-  console.log('\nTodos los chequeos pasaron')
+  console.log(`\nTodos los chequeos pasaron (rol ${ROLE})`)
 }
 
 main().catch((error) => {

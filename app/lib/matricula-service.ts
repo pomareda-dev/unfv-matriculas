@@ -83,7 +83,7 @@ export async function registerEnrollment(
 ): Promise<EnrollmentResult> {
   const sectionIds = normalizeSectionIds(input.sectionIds)
   if (sectionIds.length === 0) {
-    return reject('SELECCION', 'Seleccioná al menos una sección.')
+    return reject('SELECCION', 'Selecciona al menos una sección.')
   }
   if (sectionIds.length > MAX_SELECTION_SECTIONS) {
     return reject(

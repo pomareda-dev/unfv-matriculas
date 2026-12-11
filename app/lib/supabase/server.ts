@@ -6,9 +6,9 @@ import { cookies } from 'next/headers'
 import { assertSupabaseEnv, SUPABASE_ANON_KEY, SUPABASE_URL } from './config'
 
 /**
- * Supabase client for server components and server actions.
- * Cookie reads and writes go through next/headers, so session tokens
- * set during a server action (login/logout) persist on the response.
+ * Cliente de Supabase para server components y server actions.
+ * La lectura y escritura de cookies pasa por next/headers, así los tokens de
+ * sesión que se fijan en una server action (login/logout) persisten en la response.
  */
 export async function createSupabaseServerClient() {
   assertSupabaseEnv()
@@ -25,8 +25,9 @@ export async function createSupabaseServerClient() {
             cookieStore.set(name, value, options)
           }
         } catch {
-          // Server components can only read cookies; the proxy and server
-          // actions refresh tokens. Swallowing here matches @supabase/ssr docs.
+          // Los server components solo pueden leer cookies; el proxy y las
+          // server actions renuevan los tokens. Ignorar el error aquí sigue la
+          // documentación de @supabase/ssr.
         }
       },
     },
