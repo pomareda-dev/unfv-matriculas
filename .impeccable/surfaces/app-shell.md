@@ -8,7 +8,7 @@ related_targets: ["app/components/area-shell.tsx"]
 # Brief: app-shell + áreas por rol
 
 ## Scope
-`app/components/area-shell.tsx`, layouts de las 5 áreas, dashboards y páginas internas de
+`app/components/area-shell.tsx`, layouts de las cinco áreas por rol, dashboards y páginas internas de
 `estudiante/`, `academico/`, `admin/`, `registros/`, `tesoreria/`, `banco-demo/`.
 
 ## Mode

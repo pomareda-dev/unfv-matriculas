@@ -8,7 +8,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card'
 
 export const dynamic = 'force-dynamic'
@@ -33,7 +32,12 @@ export default async function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background p-8">
       <Card className="w-full max-w-md border-t-8 border-t-primary">
         <CardHeader>
-          <CardTitle className="type-display-2">Iniciar sesión</CardTitle>
+          <h1
+            data-slot="card-title"
+            className="type-display-2 font-medium"
+          >
+            Iniciar sesión
+          </h1>
           <CardDescription>
             Accede con tu correo y contraseña institucional.
           </CardDescription>
