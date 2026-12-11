@@ -2,12 +2,14 @@
 
 Aplicación Next.js para gestionar la matrícula universitaria: oferta académica,
 estudiantes, matrícula con reglas de negocio y pagos. Estado actual:
-**F0 (base técnica) y F1 (autenticación real + usuarios por rol) completadas y
-mergeadas en `main`**; **F2 (oferta académica, RF-04) completada y mergeada**;
-**F3 (estudiantes, RF-02/RF-03) completada en la rama `feat/f3-estudiantes`**:
-CRUD de registraduría con vínculo automático al usuario de auth (rol STUDENT),
-baja soft (`DISABLED`, RN-04) y semilla de 10 estudiantes demo. El resto llega
-en las fases F4–F8 del
+**F0 (base técnica), F1 (autenticación + usuarios por rol), F2 (oferta
+académica, RF-04) y F3 (estudiantes, RF-02/03) completadas y mergeadas en
+`main`**; **F4 (consulta de oferta, RF-05) completada en la rama
+`feat/f4-consulta-oferta`**: `/estudiante/oferta` con filtro por escuela y
+ciclo (vacantes libres y horarios) y vista pública de la oferta del ciclo
+activo en `/`, con la regla de vacante ocupada (toda matrícula no rechazada
+ocupa) testeada y verificada contra la BD local. El resto llega
+en las fases F5–F8 del
 [plan de implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
@@ -167,6 +169,39 @@ Fuera de alcance en F3 (llegan en F4+): consulta de oferta, matrícula con
 validaciones y pagos. Fuera de alcance por decisión: borrado físico de
 estudiantes (la baja es soft) y edición del correo/código tras el alta.
 
+## Cómo revisar la Fase 4
+
+Rama: `feat/f4-consulta-oferta`. Orden sugerido, de mayor a menor riesgo:
+
+1. **Regla de vacante ocupada** — `app/lib/oferta.ts` +
+   `app/lib/__tests__/oferta.test.ts` (15 casos): `OCCUPYING_STATUSES`
+   define que toda matrícula no rechazada (`PENDING_PAYMENT`,
+   `IN_PAYMENT_VALIDATION`, `CONFIRMED`) ocupa vacante y solo `REJECTED`
+   libera (decisión del usuario, consistente con RN-06 en F5);
+   `computeFreeSlots` nunca renderiza negativos.
+2. **Ciclo activo** — `pickActiveTerm`/`resolveDefaultTerm`: el término `OPEN`
+   más reciente (mayor `enrollmentEnd`, desempate `enrollmentStart` y
+   `code`); si ninguno está abierto, el más reciente con secciones para que
+   el selector nunca caiga en vacío.
+3. **Consulta** — `getTermOffer`: secciones del ciclo con curso→plan→escuela,
+   horarios y `_count` de `enrollment_item` filtrado por la regla de
+   ocupación; filtro opcional por escuela. `getStudentForUser` resuelve la
+   escuela por defecto del estudiante desde `Student.schoolId`.
+4. **UI** — `/estudiante/oferta` (server component): selectores GET de
+   escuela y ciclo, aviso si la cuenta no tiene registro de estudiante;
+   `app/components/term-offer.tsx` es el render compartido con la vista
+   pública de `/` (hero de login + oferta del ciclo activo agrupada por
+   escuela).
+5. **Smoke funcional** — login demo (`student01@demo`): la vista por defecto
+   filtra a la escuela del estudiante; `?escuela=todas` agrupa las escuelas;
+   una matrícula `CONFIRMED` baja AD301-A a «27 de 28» y una `REJECTED` no
+   ocupa (filas de prueba insertadas por SQL y limpiadas, 0 remanentes).
+6. **Checks** — `npm test` (68/68), `npx tsc --noEmit`, `npm run build`.
+
+Fuera de alcance en F4 (llegan en F5+): selección de secciones y matrícula
+con validaciones, pagos y ficha. Sin migración nueva: las vacantes se
+computan, no se almacenan.
+
 ## Estructura del repo
 
 | Ruta | Contenido |
@@ -181,7 +216,7 @@ estudiantes (la baja es soft) y edición del correo/código tras el alta.
 
 ## Próximos pasos
 
-- **F4 — Consulta de oferta**: `/estudiante/oferta` con vacantes libres y
-  horarios, más la vista pública de la oferta en `/` (RF-05).
+- **F5 — Matrícula con validaciones**: selección de secciones + registro en
+  transacción única (RN-03..RN-08) y matrícula presencial por Registraduría.
 - El roadmap completo con entregables por fase está en
   `docs/planificacion/04-plan-implementacion.md`.
