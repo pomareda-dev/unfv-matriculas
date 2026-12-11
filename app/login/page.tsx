@@ -4,6 +4,8 @@ import { LoginForm } from '@/app/login/login-form'
 import { ROLE_HOME } from '@/app/lib/access'
 import { getSessionUser } from '@/app/lib/session'
 
+export const dynamic = 'force-dynamic'
+
 /** Demo credentials seeded by `npm run db:seed` (password: Demo1234!). */
 const DEMO_ACCOUNTS = [
   { email: 'admin@demo', area: 'Administración' },

@@ -1,0 +1,120 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+
+import { UserRole } from '@/app/generated/prisma/enums'
+
+import { prisma } from '@/app/lib/db'
+import { requireRole } from '@/app/lib/require-role'
+import { createSupabaseAdminClient } from '@/app/lib/supabase/admin'
+
+const ROLE_VALUES = new Set<string>(Object.values(UserRole))
+
+function parseRole(value: FormDataEntryValue | null): UserRole | null {
+  if (typeof value !== 'string' || !ROLE_VALUES.has(value)) return null
+  return value as UserRole
+}
+
+/** Manageable accounts keep a minimum password length for the demo. */
+const MIN_PASSWORD_LENGTH = 8
+
+export type UserActionState = { error: string } | null
+
+/**
+ * Create a system user (RF-12): a Supabase Auth account plus its app_user
+ * row with the assigned role. Caller must be ADMIN.
+ */
+export async function createUser(
+  _prevState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  await requireRole(UserRole.ADMIN)
+
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+  const password = String(formData.get('password') ?? '')
+  const role = parseRole(formData.get('role'))
+
+  if (email === '' || !email.includes('@')) {
+    return { error: 'Ingresá un correo válido.' }
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.` }
+  }
+  if (role === null) {
+    return { error: 'Elegí un rol válido.' }
+  }
+
+  const existing = await prisma.appUser.findUnique({ where: { email } })
+  if (existing !== null) {
+    return { error: 'Ya existe un usuario con ese correo.' }
+  }
+
+  const supabase = createSupabaseAdminClient()
+  const { data, error } = await supabase.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  })
+  if (error !== null || data.user === null) {
+    return { error: 'No se pudo crear la cuenta de autenticación. ¿Ya existe ese correo?' }
+  }
+
+  let appUserId: number
+  try {
+    const appUser = await prisma.appUser.create({
+      data: { email, role, authUserId: data.user.id },
+    })
+    appUserId = Number(appUser.id)
+  } catch {
+    // Roll back the auth account: app_user is the source of truth.
+    await supabase.auth.admin.deleteUser(data.user.id)
+    return { error: 'No se pudo registrar el usuario en el sistema.' }
+  }
+
+  revalidatePath('/admin/usuarios')
+  redirect(`/admin/usuarios/${appUserId}`)
+}
+
+/**
+ * Update a user's role and active flag (RF-12). Admins cannot edit their
+ * own account here, so the demo cannot lock itself out.
+ */
+export async function updateUser(
+  _prevState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  const session = await requireRole(UserRole.ADMIN)
+
+  const id = Number(formData.get('id'))
+  const role = parseRole(formData.get('role'))
+  const active = formData.get('active') === 'true'
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return { error: 'Usuario inválido.' }
+  }
+  if (role === null) {
+    return { error: 'Elegí un rol válido.' }
+  }
+
+  if (id === session.id) {
+    return {
+      error:
+        'No podés modificar tu propia cuenta (rol o estado) para evitar quedar fuera del sistema.',
+    }
+  }
+
+  const existing = await prisma.appUser.findUnique({ where: { id: BigInt(id) } })
+  if (existing === null) {
+    return { error: 'El usuario no existe.' }
+  }
+
+  await prisma.appUser.update({
+    where: { id: BigInt(id) },
+    data: { role, active },
+  })
+
+  revalidatePath('/admin/usuarios')
+  revalidatePath(`/admin/usuarios/${id}`)
+  return null
+}

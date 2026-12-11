@@ -5,6 +5,8 @@ import { ROLE_HOME } from '@/app/lib/access'
 import { ROLE_LABELS } from '@/app/lib/role-labels'
 import { getSessionUser } from '@/app/lib/session'
 
+export const dynamic = 'force-dynamic'
+
 export default async function Home() {
   const user = await getSessionUser()
 
