@@ -45,7 +45,10 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   desbordes ni errores de consola en los 5 roles) + detector impeccable sin hallazgos. La ficha
   se verifica en T9 por diseño (404 sin matrícula CONFIRMED).
 - [ ] T7 | S2, S6 | Migraciones + seed en Supabase prod (credenciales del usuario; `db:push:cloud`/`db:seed:cloud`) | commit: scripts/docs si cambian
-- [ ] T8 | S2, S6 | Env vars en Vercel + deploy con credenciales del usuario | commit: docs del deploy
+- [ ] T8 | S2, S6 | Env vars en Vercel + deploy con credenciales del usuario | revisión nativa
+  del slice auth (worktree ee25d32, lineage review-0b8153adaa83e485): **aprobada**; advisories
+  aplicados en 1d6653c (h1 del login, chequeo redirect-aware y 6 anchos del DS). Env vars: el
+  usuario las carga a mano en el dashboard (5 vars listadas; secret de webhook generado).
 - [ ] T9 | S2 | Smoke test del flujo completo (login → oferta → matrícula → pago → confirmación → ficha) contra la URL de Vercel | commit: —
 
 ## Log
