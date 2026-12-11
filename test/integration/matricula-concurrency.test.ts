@@ -144,4 +144,49 @@ describe('concurrencia: doble envío del mismo estudiante', () => {
     const occupied = await prisma.enrollmentItem.count({ where: { sectionId: section.id } })
     expect(occupied).toBe(1)
   })
+
+  it('disjoint parallel submissions: the constraint backstop maps the loser to UNICIDAD (R3-UNIQUE-COVERAGE)', async () => {
+    const school = await createSchool()
+    const curriculum = await createCurriculum(school.id)
+    const term = await createTerm({ code: '2026-I' })
+    const courseA = await createCourse(curriculum.id, { code: 'CA' })
+    const courseB = await createCourse(curriculum.id, { code: 'CB' })
+    // Secciones disjuntas: NINGÚN lock compartido serializa las dos
+    // transacciones, así que el perdedor llega al INSERT y choca contra
+    // el constraint unique(student_id, term_id) (o el código derivado).
+    const sectionA = await createSection(courseA.id, term.id, {
+      code: 'A',
+      slots: [{ weekday: 1, start: '08:00', end: '10:00' }],
+    })
+    const sectionB = await createSection(courseB.id, term.id, {
+      code: 'B',
+      slots: [{ weekday: 2, start: '08:00', end: '10:00' }],
+    })
+    const student = await createStudent({ studentCode: '20230001' })
+
+    const [r1, r2] = await Promise.all([
+      registerEnrollment({
+        studentId: student.id,
+        termId: term.id,
+        sectionIds: [sectionA.id],
+      }),
+      registerEnrollment({
+        studentId: student.id,
+        termId: term.id,
+        sectionIds: [sectionB.id],
+      }),
+    ])
+
+    const results = [r1, r2]
+    expect(results.filter((r) => r.ok)).toHaveLength(1)
+    const loser = results.find((r) => !r.ok)
+    expect(loser).toMatchObject({ ok: false, rule: 'UNICIDAD' })
+
+    // Sin escrituras parciales del perdedor: una sola matrícula y un item.
+    expect(await prisma.enrollment.count()).toBe(1)
+    const items = await prisma.enrollmentItem.count({
+      where: { sectionId: { in: [sectionA.id, sectionB.id] } },
+    })
+    expect(items).toBe(1)
+  })
 })

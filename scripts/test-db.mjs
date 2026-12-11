@@ -78,6 +78,21 @@ function run(command, args, env) {
 }
 
 const testUrl = resolveTestUrl()
+
+// Guard (hallazgo R1-003 de la revisión): los tests TRUNCAN todas las
+// tablas de la base apuntada. Una TEST_DATABASE_URL explícita que no
+// parezca una base de prueba (nombre sin «test») se rechaza para evitar
+// borrar datos de una base real por apuntar mal la variable.
+const guardDbName = new URL(testUrl).pathname.replace(/^\//, '')
+if (!/test/i.test(guardDbName) && process.env.TEST_DATABASE_ALLOW_ANY !== '1') {
+  console.error(
+    `TEST_DATABASE_URL apunta a la base «${guardDbName}», que no parece una base de prueba ` +
+      '(los tests TRUNCAN todas sus tablas). Renombrala para que incluya «test», ' +
+      'o confirmá explícitamente con TEST_DATABASE_ALLOW_ANY=1.',
+  )
+  process.exit(1)
+}
+
 await ensureDatabase(testUrl)
 
 // prisma7.config.ts lee DIRECT_DATABASE_URL: se le pasa la URL de test para
