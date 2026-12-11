@@ -3,10 +3,11 @@
 Aplicación Next.js para gestionar la matrícula universitaria: oferta académica,
 estudiantes, matrícula con reglas de negocio y pagos. Estado actual:
 **F0 (base técnica) y F1 (autenticación real + usuarios por rol) completadas y
-mergeadas en `main`**; **F2 (oferta académica, RF-04) completada en la rama
-`feat/f2-oferta-academica`**: CRUDs de facultades, escuelas, planes, cursos con
-prerrequisitos, ciclos y secciones con horarios, más la semilla `2026-I`. El
-resto llega en las fases F3–F8 del
+mergeadas en `main`**; **F2 (oferta académica, RF-04) completada y mergeada**;
+**F3 (estudiantes, RF-02/RF-03) completada en la rama `feat/f3-estudiantes`**:
+CRUD de registraduría con vínculo automático al usuario de auth (rol STUDENT),
+baja soft (`DISABLED`, RN-04) y semilla de 10 estudiantes demo. El resto llega
+en las fases F4–F8 del
 [plan de implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
@@ -41,10 +42,12 @@ resto llega en las fases F3–F8 del
    claves de Supabase se obtienen con `npx supabase status` una vez levantado
    el stack (paso 3); `SUPABASE_SERVICE_ROLE_KEY` solo la usa el seed.
 
-3. **Base de datos local** (la primera corrida descarga imágenes de Docker):
+3. **Base de datos local**: `npm run db:init` levanta el stack de Supabase
+   (`supabase start`; la primera corrida descarga imágenes de Docker), aplica
+   las migraciones de Prisma y corre la semilla, todo de una vez:
 
    ```bash
-   npx supabase start
+   npm run db:init
    ```
 
    Deja la base en `:54322` y el [Studio](http://127.0.0.1:54323) para
@@ -54,7 +57,7 @@ resto llega en las fases F3–F8 del
 
    ```bash
    npx prisma migrate status   # debe decir "Database schema is up to date!"
-   npx prisma migrate dev      # solo si hay migraciones pendientes
+   npm run db:migrate          # aplica migraciones pendientes (deploy)
    ```
 
 5. **Semilla** (idempotente; se puede re-ejecutar): crea los 5 usuarios demo
@@ -94,8 +97,21 @@ con horarios.
 | `npm test` | Suite de Vitest (una pasada) |
 | `npm run test:watch` | Vitest en modo watch |
 | `npm run db:seed` | Semilla idempotente: 5 usuarios demo + oferta `2026-I` |
+| `npm run db:init` | Bootstrap local: `supabase start` + migraciones + semilla |
+| `npm run db:migrate` | Aplica migraciones pendientes de Prisma (`migrate deploy`) |
+| `npm run db:reset` | Reinicializa la base local: `supabase db reset` + migraciones + semilla |
+| `npm run db:push:cloud` | Aplica las migraciones al proyecto cloud (ver abajo) |
 | `npm run lint` | ESLint |
 | `npx prisma studio` | Explorar la base desde la UI de Prisma |
+
+### Base de datos en la nube
+
+`npm run db:push:cloud` aplica las migraciones de Prisma al proyecto de
+Supabase en la nube (no toca la base local). Requiere `CLOUD_DIRECT_DATABASE_URL`
+en `.env`: Dashboard → Connect → Connection string, con la opción directa o
+Session pooler (puerto 5432), no el transaction pooler (6543). La semilla no
+va incluida: para sembrar la nube hay que apuntar las variables de Supabase
+de `.env` al proyecto cloud y correr `npm run db:seed` conscientemente.
 
 ## Cómo revisar la Fase 2
 
@@ -121,6 +137,36 @@ Las guías de revisión de F0 y F1 quedaron en sus PRs mergeados (#2 y #3) y en
 `odd/tasks/`. Fuera de alcance en F2 (llegan en F4+): consulta pública de la
 oferta, matrícula con reglas de negocio y pagos.
 
+## Cómo revisar la Fase 3
+
+Rama: `feat/f3-estudiantes`. Orden sugerido, de mayor a menor riesgo:
+
+1. **Alta de estudiante** — `app/registros/estudiantes/actions.ts`
+   `createStudent`: re-guarda `requireRole(UserRole.REGISTRAR)`, valida con la
+   lib pura, pre-chequea código y correo duplicados, y crea en cascada el
+   usuario Supabase Auth (admin, `email_confirm`), la fila `app_user` (rol
+   STUDENT) y la fila `student`; si una capa falla, revierte las anteriores
+   (borra la cuenta auth y el `app_user` parcial).
+2. **Reglas del registro** — `app/lib/registros.ts` +
+   `app/lib/__tests__/registros.test.ts` (23 casos): código de 6–12 dígitos,
+   nombres, correo, contraseña mínima de 8 y escuela obligatoria (RN-02). El
+   plan no es campo del estudiante: se elige al matricular (F5), por decisión
+   del usuario.
+3. **Baja y estado (RN-04)** — `setStudentStatus` solo acepta
+   `ENABLED | DISABLED` (baja soft, sin borrado físico); `updateStudent` nunca
+   lee código ni correo del formulario (inmutables tras el alta).
+4. **UI** — `app/registros/estudiantes/`: listado, nuevo y detalle; ids BigInt
+   cruzan la frontera server/client como string; el dashboard `/registros`
+   enlaza el CRUD y deja solo la matrícula presencial como próxima (F5).
+5. **Semilla** — `scripts/seed.mjs`: 10 estudiantes demo
+   (`20230001`–`20230010`, `student01..student10@demo`), escuelas resueltas
+   por código en runtime; verificada con dos corridas idempotentes.
+6. **Checks** — `npm test` (53/53), `npx tsc --noEmit`, `npm run build`.
+
+Fuera de alcance en F3 (llegan en F4+): consulta de oferta, matrícula con
+validaciones y pagos. Fuera de alcance por decisión: borrado físico de
+estudiantes (la baja es soft) y edición del correo/código tras el alta.
+
 ## Estructura del repo
 
 | Ruta | Contenido |
@@ -128,14 +174,14 @@ oferta, matrícula con reglas de negocio y pagos.
 | `app/` | App Router (páginas, actions, librería de sesión, tests) |
 | `prisma/` | Schema, migraciones y config (`prisma7.config.ts`) |
 | `supabase/` | Config del stack local de Supabase |
-| `scripts/` | Semilla de usuarios demo y oferta académica (`seed.mjs`, `seed-academic.sql`) |
+| `scripts/` | Semillas (`seed.mjs`, `seed-academic.sql`) y migraciones cloud (`db-push-cloud.mjs`) |
 | `docs/planificacion/` | Análisis, modelo de datos, arquitectura y fases |
 | `odd/tasks/` | Documento de tracking de la fase en curso |
 | `proxy.ts` | Guard de rutas (proxy de Next 16) |
 
 ## Próximos pasos
 
-- **F3 — Estudiantes**: CRUD de registraduría (datos personales, escuela,
-  plan, estado) y vínculo con el usuario de auth.
+- **F4 — Consulta de oferta**: `/estudiante/oferta` con vacantes libres y
+  horarios, más la vista pública de la oferta en `/` (RF-05).
 - El roadmap completo con entregables por fase está en
   `docs/planificacion/04-plan-implementacion.md`.

@@ -9,7 +9,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "db:init": "supabase start && prisma migrate deploy && npm run db:seed",
+    "db:migrate": "prisma migrate deploy",
     "db:seed": "node scripts/seed.mjs",
+    "db:reset": "supabase db reset && prisma migrate deploy && npm run db:seed",
+    "db:push:cloud": "node scripts/db-push-cloud.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
