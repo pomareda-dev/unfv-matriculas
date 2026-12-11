@@ -45,6 +45,13 @@ export type RegisterEnrollmentInput = {
   sectionIds: bigint[]
 }
 
+/**
+ * Tope de secciones por matrícula (hallazgos R1-001/R4-003): sin tope, un
+ * envío malicioso puede bloquear filas de toda la oferta mientras corre
+ * la validación. 12 cubre con holgura una carga académica real.
+ */
+export const MAX_SELECTION_SECTIONS = 12
+
 function reject(rule: EnrollmentRule, message: string): EnrollmentRejection {
   return { ok: false, rule, message }
 }
@@ -78,6 +85,12 @@ export async function registerEnrollment(
   if (sectionIds.length === 0) {
     return reject('SELECCION', 'Seleccioná al menos una sección.')
   }
+  if (sectionIds.length > MAX_SELECTION_SECTIONS) {
+    return reject(
+      'SELECCION',
+      `La selección excede el máximo de ${MAX_SELECTION_SECTIONS} secciones por matrícula.`,
+    )
+  }
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -102,6 +115,20 @@ export async function registerEnrollment(
         return reject(
           'RN-03',
           `El periodo de matrícula del ciclo ${term.code} no está abierto.`,
+        )
+      }
+
+      // ── Unicidad (pre-lock): una matrícula por estudiante y ciclo ───────
+      // Chequeo rápido ANTES de tomar locks (hallazgo R1-001): el caso
+      // común del ya-matriculado rechaza sin bloquear filas. No reemplaza
+      // al chequeo post-lock, que es el autoritativo en la carrera real.
+      const existingBeforeLock = await tx.enrollment.findUnique({
+        where: { studentId_termId: { studentId: input.studentId, termId: input.termId } },
+      })
+      if (existingBeforeLock !== null) {
+        return reject(
+          'UNICIDAD',
+          `Ya existe una matrícula del estudiante en el ciclo ${term.code}.`,
         )
       }
 
@@ -157,9 +184,12 @@ export async function registerEnrollment(
       }
 
       // ── RN-07: sin cruces de horario dentro de la selección ───────────
+      // Discriminación por sectionId (hallazgos R2-001/R4-001): el código
+      // de sección no es único y dos «A» de cursos distintos sí cruzan.
       const conflict = findScheduleConflicts(
         sections.flatMap((section) =>
           section.scheduleSlots.map((slot) => ({
+            sectionId: section.id.toString(),
             sectionCode: section.code,
             courseCode: section.course.code,
             weekday: slot.weekday,

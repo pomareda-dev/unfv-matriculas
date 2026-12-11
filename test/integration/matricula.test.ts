@@ -18,7 +18,7 @@ import {
 } from './helpers'
 
 // El servicio llega con T3: este import rompe hasta que exista (RED).
-import { registerEnrollment } from '@/app/lib/matricula-service'
+import { MAX_SELECTION_SECTIONS, registerEnrollment } from '@/app/lib/matricula-service'
 
 async function world() {
   const school = await createSchool()
@@ -167,7 +167,6 @@ describe('registerEnrollment — RN-05 prerrequisitos', () => {
     const { curriculum, term, student } = await world()
     const c1 = await createCourse(curriculum.id, { code: 'C1' })
     const c2 = await createCourse(curriculum.id, { code: 'C2' })
-    await c2 // placeholder to satisfy lint on unused var patterns
     return { curriculum, term, student, c1, c2 }
   }
 
@@ -435,6 +434,22 @@ describe('registerEnrollment — selección inválida', () => {
     })
 
     expect(result).toMatchObject({ ok: false, rule: 'SELECCION' })
+  })
+
+  it('rejects a selection above the section cap before taking any lock (R1-001)', async () => {
+    const { term, student } = await world()
+
+    const result = await registerEnrollment({
+      studentId: student.id,
+      termId: term.id,
+      sectionIds: Array.from({ length: MAX_SELECTION_SECTIONS + 1 }, (_, i) => BigInt(i + 1)),
+    })
+
+    expect(result).toMatchObject({ ok: false, rule: 'SELECCION' })
+    if (!result.ok) {
+      expect(result.message).toContain(String(MAX_SELECTION_SECTIONS))
+    }
+    expect(await prisma.enrollment.count()).toBe(0)
   })
 
   it('rejects a section id that does not exist', async () => {

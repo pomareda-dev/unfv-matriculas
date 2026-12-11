@@ -50,7 +50,11 @@ export async function registerEnrollmentPresencial(
   }
 
   // La ocupación de vacantes cambió: la oferta del estudiante también.
+  // El ciclo elegido viaja en el redirect (hallazgo R3-PRESENCIAL-CYCLE):
+  // matricular en un ciclo no activo debe mostrar lo recién registrado.
   revalidatePath('/registros/matricula')
   revalidatePath('/estudiante/oferta')
-  redirect(`/registros/matricula?codigo=${encodeURIComponent(studentCode)}&exito=1`)
+  redirect(
+    `/registros/matricula?codigo=${encodeURIComponent(studentCode)}&ciclo=${termId.toString()}&exito=1`,
+  )
 }

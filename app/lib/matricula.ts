@@ -40,6 +40,8 @@ export function timeMinutes(time: Date): number {
 }
 
 export type ConflictSlot = {
+  /** Identidad real de la sección: el código de sección NO es único. */
+  sectionId: string
   sectionCode: string
   courseCode: string
   weekday: number
@@ -52,15 +54,18 @@ export type ScheduleConflict = { a: ConflictSlot; b: ConflictSlot }
 /**
  * RN-07 (doc 02 §4): dos slots se solapan si `weekday` coincide Y
  * `start < otherEnd AND otherStart < end`. Solo se comparan slots de
- * secciones distintas de la selección (los cruces internos de una sección
- * los valida el CRUD de F2). Devuelve el primer cruce o null.
+ * secciones DISTINTAS de la selección, discriminadas por id: dos
+ * secciones de cursos distintos pueden compartir código (p. ej. dos
+ * «A»), y un cruce entre ellas es un cruce real de RN-07. Los cruces
+ * internos de una misma sección los valida el CRUD de F2. Devuelve el
+ * primer cruce o null.
  */
 export function findScheduleConflicts(slots: ConflictSlot[]): ScheduleConflict | null {
   for (let i = 0; i < slots.length; i += 1) {
     for (let j = i + 1; j < slots.length; j += 1) {
       const a = slots[i]
       const b = slots[j]
-      if (a.sectionCode === b.sectionCode) continue
+      if (a.sectionId === b.sectionId) continue
       const overlaps =
         a.weekday === b.weekday && a.startMinutes < b.endMinutes && b.startMinutes < a.endMinutes
       if (overlaps) return { a, b }
@@ -131,17 +136,20 @@ export function buildEnrollmentCode(termCode: string, studentCode: string): stri
 /**
  * Lee los ids de sección enviados por el formulario de la oferta. Acepta
  * parámetros repetidos (`secciones=1&secciones=2`) o una lista separada por
- * comas, descarta valores no numéricos y deduplica conservando el orden.
+ * comas, descarta valores no numéricos y deduplica conservando el orden
+ * (Set: lineal en el tamaño de la entrada, hallazgo R1-002 de la revisión).
  */
 export function readSelectedSectionIds(
   raw: string | string[] | undefined,
 ): string[] {
   const values = raw === undefined ? [] : Array.isArray(raw) ? raw : [raw]
+  const seen = new Set<string>()
   const ids: string[] = []
   for (const chunk of values) {
     for (const piece of chunk.split(',')) {
       const id = piece.trim()
-      if (/^\d+$/.test(id) && !ids.includes(id)) {
+      if (/^\d+$/.test(id) && !seen.has(id)) {
+        seen.add(id)
         ids.push(id)
       }
     }

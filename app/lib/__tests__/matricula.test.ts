@@ -68,11 +68,11 @@ describe('timeMinutes', () => {
 
 describe('findScheduleConflicts (RN-07)', () => {
   const slot = (
-    sectionCode: string,
+    sectionId: string,
     weekday: number,
     startMinutes: number,
     endMinutes: number,
-  ) => ({ sectionCode, courseCode: 'C1', weekday, startMinutes, endMinutes })
+  ) => ({ sectionId, sectionCode: sectionId, courseCode: 'C1', weekday, startMinutes, endMinutes })
 
   it('returns null for an empty selection', () => {
     expect(findScheduleConflicts([])).toBeNull()
@@ -116,17 +116,27 @@ describe('findScheduleConflicts (RN-07)', () => {
     expect(conflict?.b.sectionCode).toBe('C')
   })
 
-  it('ignores overlaps between slots of the same section', () => {
+  it('ignores overlaps between slots of the same section (by id)', () => {
     // Same section is validated at CRUD time (F2); the enrollment rule only
     // compares slots belonging to different sections of the selection.
-    const sameSectionA = { ...slot('A', 1, 480, 600), sectionCode: 'A' }
-    const sameSectionB = { ...slot('A', 1, 500, 700), sectionCode: 'A' }
     expect(
       findScheduleConflicts([
-        { ...sameSectionA, sectionCode: 'A' },
-        { ...sameSectionB, sectionCode: 'A' },
+        { ...slot('A', 1, 480, 600) },
+        { ...slot('A', 1, 500, 700) },
       ]),
     ).toBeNull()
+  })
+
+  it('flags sections that share the display code but differ in id (R2-001)', () => {
+    // section.code is NOT unique: two «A» of different courses with
+    // overlapping schedules are a real RN-07 conflict.
+    const conflict = findScheduleConflicts([
+      { sectionId: '101', sectionCode: 'A', courseCode: 'C1', weekday: 1, startMinutes: 480, endMinutes: 600 },
+      { sectionId: '202', sectionCode: 'A', courseCode: 'C2', weekday: 1, startMinutes: 540, endMinutes: 660 },
+    ])
+    expect(conflict).not.toBeNull()
+    expect(conflict?.a.sectionId).toBe('101')
+    expect(conflict?.b.sectionId).toBe('202')
   })
 })
 
