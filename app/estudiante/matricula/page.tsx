@@ -1,9 +1,10 @@
 import Link from 'next/link'
 
 import { TERM_STATUS_LABELS, formatTermDate, formatTermFee } from '@/app/academico/ciclos/term-format'
-import { EnrollmentDetail, SelectedSectionsSummary } from '@/app/components/enrollment-views'
+import { EnrollmentDetail, SelectedSectionsSummary, type ActivePaymentView } from '@/app/components/enrollment-views'
 import { readSelectedSectionIds } from '@/app/lib/matricula'
 import { getEnrollmentForStudentTerm, getSelectedSections } from '@/app/lib/matricula-queries'
+import { ensureActivePayment } from '@/app/lib/pagos'
 import {
   getOfferTerms,
   getStudentForUser,
@@ -100,13 +101,21 @@ async function ExistingOrSummary({
   const existing = await getEnrollmentForStudentTerm(studentId, term.id)
 
   if (existing !== null) {
+    // F6 (S1): la matrícula pendiente muestra su código de pago activo.
+    let payment: ActivePaymentView | undefined
+    if (existing.status === 'PENDING_PAYMENT') {
+      const active = await ensureActivePayment(existing.id)
+      if (active.ok) {
+        payment = { code: active.payment.paymentCode, amount: active.payment.amount }
+      }
+    }
     return (
       <div className="flex flex-col gap-4">
         <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           Ya tenés una matrícula registrada en este ciclo, así que una nueva
           quedó bloqueada. Si algo está mal, escribí a Registraduría.
         </p>
-        <EnrollmentDetail enrollment={existing} />
+        <EnrollmentDetail enrollment={existing} payment={payment} />
       </div>
     )
   }

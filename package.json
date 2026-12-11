@@ -15,6 +15,7 @@
     "db:seed": "node scripts/seed.mjs",
     "db:reset": "supabase db reset && prisma migrate deploy && npm run db:seed",
     "db:push:cloud": "node scripts/db-push-cloud.mjs",
+    "db:seed:cloud": "node scripts/seed-cloud.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

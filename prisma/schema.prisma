@@ -202,7 +202,9 @@ model Enrollment {
   student Student          @relation(fields: [studentId], references: [id])
   term    AcademicTerm     @relation(fields: [termId], references: [id])
   items   EnrollmentItem[]
-  payment Payment?
+  // 1:N (F6, S13): el reintento por monto incorrecto conserva los pagos
+  // históricos; el intento activo es el único PENDING de la matrícula.
+  payments Payment[]
 
   // RN: una matrícula por estudiante y ciclo (doc 02 §4).
   @@unique([studentId, termId])
@@ -227,7 +229,7 @@ model EnrollmentItem {
 
 model Payment {
   id            BigInt        @id @default(autoincrement())
-  enrollmentId  BigInt        @unique
+  enrollmentId  BigInt
   paymentCode   String        @unique
   amount        Decimal       @db.Decimal(10, 2)
   status        PaymentStatus @default(PENDING)
@@ -235,5 +237,6 @@ model Payment {
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
 
+  @@index([enrollmentId])
   @@map("payment")
 }

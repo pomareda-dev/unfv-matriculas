@@ -2,7 +2,10 @@
 // oferta académica (F2/T7, S3) y de estudiantes demo con su usuario auth
 // (F3/T4, S4).
 //
-// Uso: npm run db:seed
+// Uso: npm run db:seed            (local, todo el seed)
+//      node scripts/seed.mjs --skip-academic   (solo auth + app_user +
+//      estudiantes; lo usa scripts/seed-cloud.mjs, porque la oferta académica
+//      del cloud llega copiada por db:push:cloud, no por acá)
 // Requiere en .env:
 //   NEXT_PUBLIC_SUPABASE_URL  (local: http://127.0.0.1:54321)
 //   SUPABASE_SERVICE_ROLE_KEY (clave secreta de `supabase status`)
@@ -28,6 +31,11 @@ import { createClient } from '@supabase/supabase-js'
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
 const DEMO_PASSWORD = 'Demo1234!'
+
+// scripts/seed-cloud.mjs pasa este flag: la oferta académica del cloud se
+// sincroniza con db:push:cloud (DIRECT_DATABASE_URL apunta al local), no con
+// este seed. El comportamiento por defecto queda intacto.
+const SKIP_ACADEMIC = process.argv.includes('--skip-academic')
 
 if (SUPABASE_URL === undefined || SERVICE_ROLE_KEY === undefined) {
   console.error(
@@ -323,12 +331,17 @@ async function seed() {
 
   console.log('\nSeed de usuarios completo: 5 usuarios demo (contraseña Demo1234!).')
 
-  seedAcademicOffer()
+  if (SKIP_ACADEMIC) {
+    console.log('\n→ Oferta académica omitida (--skip-academic).')
+  } else {
+    seedAcademicOffer()
+  }
 
   await seedDemoStudents(byEmail)
 
+  const offerPart = SKIP_ACADEMIC ? '' : ' + oferta académica 2026-I'
   console.log(
-    '\nSeed completo: usuarios demo + oferta académica 2026-I + ' +
+    `\nSeed completo: usuarios demo${offerPart} + ` +
       `${DEMO_STUDENTS.length} estudiantes demo.`,
   )
 }

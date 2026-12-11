@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { TERM_STATUS_LABELS, formatTermDate, formatTermFee } from '@/app/academico/ciclos/term-format'
-import { EnrollmentDetail, SelectedSectionsSummary } from '@/app/components/enrollment-views'
+import { EnrollmentDetail, SelectedSectionsSummary, type ActivePaymentView } from '@/app/components/enrollment-views'
 import { TermOffer } from '@/app/components/term-offer'
 import { StudentStatus } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
@@ -11,6 +11,7 @@ import {
   getStudentByCode,
 } from '@/app/lib/matricula-queries'
 import { readSelectedSectionIds } from '@/app/lib/matricula'
+import { ensureActivePayment } from '@/app/lib/pagos'
 import { getOfferTerms, getTermOffer, resolveDefaultTerm } from '@/app/lib/oferta'
 
 import { ConfirmPresencialForm } from './confirm-form'
@@ -189,13 +190,22 @@ async function ExistingOrOffer({
   const existing = await getEnrollmentForStudentTerm(studentId, term.id)
 
   if (existing !== null) {
+    // F6 (S1): el pago activo se muestra también en la vista presencial,
+    // para que Registraduría pueda indicarle el código al estudiante.
+    let payment: ActivePaymentView | undefined
+    if (existing.status === 'PENDING_PAYMENT') {
+      const active = await ensureActivePayment(existing.id)
+      if (active.ok) {
+        payment = { code: active.payment.paymentCode, amount: active.payment.amount }
+      }
+    }
     return (
       <div className="flex flex-col gap-4">
         <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           El estudiante ya tiene una matrícula en este ciclo, así que una nueva
           quedó bloqueada.
         </p>
-        <EnrollmentDetail enrollment={existing} />
+        <EnrollmentDetail enrollment={existing} payment={payment} />
       </div>
     )
   }
