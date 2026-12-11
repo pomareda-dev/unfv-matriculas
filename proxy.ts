@@ -11,7 +11,7 @@ import { createSupabaseProxyClient } from '@/app/lib/supabase/proxy-client'
  * users away from /login.
  */
 export async function proxy(request: NextRequest) {
-  const { client, response } = createSupabaseProxyClient(request)
+  const { client, getResponse } = createSupabaseProxyClient(request)
 
   // getUser() validates the token against the auth server instead of
   // trusting cookie presence (F0 advisory R3-002). Role-level enforcement
@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return response
+  return getResponse()
 }
 
 export const config = {

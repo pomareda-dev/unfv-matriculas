@@ -29,5 +29,6 @@ export function createSupabaseProxyClient(request: NextRequest) {
     },
   })
 
-  return { client, response }
+  // Callers must read getResponse() AFTER awaiting auth calls: setAll above
+  return { client, getResponse: () => response }
 }

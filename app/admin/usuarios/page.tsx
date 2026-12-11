@@ -1,11 +1,15 @@
 import Link from 'next/link'
 
+import { UserRole } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
+import { requireRole } from '@/app/lib/require-role'
 import { ROLE_LABELS } from '@/app/lib/role-labels'
 
 export const dynamic = 'force-dynamic'
 
 export default async function UsuariosPage() {
+  await requireRole(UserRole.ADMIN)
+
   const users = await prisma.appUser.findMany({ orderBy: { id: 'asc' } })
 
   return (

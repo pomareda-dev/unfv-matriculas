@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { UserRole } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
+import { requireRole } from '@/app/lib/require-role'
 import { ROLE_LABELS } from '@/app/lib/role-labels'
 import { getSessionUser } from '@/app/lib/session'
 
@@ -14,6 +16,8 @@ export default async function UsuarioDetallePage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await requireRole(UserRole.ADMIN)
+
   const { id } = await params
   const userId = Number(id)
   if (!Number.isInteger(userId) || userId <= 0) notFound()

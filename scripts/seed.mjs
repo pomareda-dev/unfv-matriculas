@@ -9,6 +9,8 @@
 // restaura la contraseña demo y se re-confirma el correo; la fila app_user
 // se sincroniza (upsert por email) con authUserId y el rol correspondiente.
 
+import 'dotenv/config'
+
 import { createClient } from '@supabase/supabase-js'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL

@@ -1,8 +1,13 @@
 import Link from 'next/link'
 
+import { UserRole } from '@/app/generated/prisma/enums'
+import { requireRole } from '@/app/lib/require-role'
+
 import { NewUserForm } from './new-user-form'
 
-export default function NuevoUsuarioPage() {
+export default async function NuevoUsuarioPage() {
+  await requireRole(UserRole.ADMIN)
+
   return (
     <div className="flex flex-col gap-4">
       <Link href="/admin/usuarios" className="text-sm text-gray-500 hover:text-gray-700">
