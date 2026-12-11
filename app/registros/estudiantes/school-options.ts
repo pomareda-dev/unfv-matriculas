@@ -3,9 +3,9 @@ import { prisma } from '@/app/lib/db'
 import type { SchoolOption } from './actions'
 
 /**
- * Loads the school choices for the student forms (RN-02: a student always
- * belongs to a professional school). Ids are serialized as strings: BigInt
- * values cannot cross the server/client boundary.
+ * Carga las escuelas para los formularios de estudiante (RN-02: un estudiante
+ * siempre pertenece a una escuela profesional). Los ids se serializan como
+ * texto porque los BigInt no cruzan el límite servidor/cliente.
  */
 export async function loadSchoolOptions(): Promise<SchoolOption[]> {
   const schools = await prisma.professionalSchool.findMany({

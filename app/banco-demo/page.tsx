@@ -1,6 +1,12 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { signOut } from '@/app/actions/auth'
+import { ROLE_HOME } from '@/app/lib/access'
+import { ROLE_LABELS } from '@/app/lib/role-labels'
 import { getSessionUser } from '@/app/lib/session'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 
 import { BancoDemoForm } from './banco-demo-form'
 
@@ -14,6 +20,9 @@ import { BancoDemoForm } from './banco-demo-form'
  * cualquier rol logueado puede pasar por acá). Como un banco real, solo
  * recibe el código y el monto que el estudiante le dicta; si algo no
  * coincide, responde el webhook de la universidad.
+ *
+ * La página arma su propio chrome público (banda naranja, wordmark UNFV,
+ * ancho de lectura y nota de demo), sin el shell de las áreas por rol.
  */
 
 export const dynamic = 'force-dynamic'
@@ -32,22 +41,78 @@ export default async function BancoDemoPage({ searchParams }: { searchParams: Se
   const codeParam = firstValue(params.codigo)?.trim() ?? ''
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col gap-6 px-4 py-10">
-      <header className="flex flex-col gap-1">
-        <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">
-          Banco demo
-        </p>
-        <h1 className="text-xl font-bold text-gray-900">Pago de matrícula UNFV</h1>
-        <p className="text-sm text-gray-600">
-          Simulación de la ventanilla bancaria: como en un banco real, la
-          ventanilla no conoce tu matrícula — ingresá el código de pago y el
-          monto tal como figuran en tu vista de matrícula. La operación viaja
-          firmada al webhook de la universidad (RN-09), que confirma la
-          matrícula si el importe coincide (RN-10).
-        </p>
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="border-t-8 border-primary bg-card">
+        <div className="border-b border-border">
+          <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/"
+                className="type-label text-foreground hover:text-primary-hover"
+              >
+                UNFV · Sistema de Matrículas
+              </Link>
+              <span aria-hidden="true" className="h-4 w-px bg-border" />
+              <span className="type-label text-foreground">Banco demo</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="hidden type-caption text-muted-foreground md:inline">
+                {user.email}
+              </span>
+              <Badge variant="outline" className="font-medium">
+                {ROLE_LABELS[user.role]}
+              </Badge>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={<Link href={ROLE_HOME[user.role]} />}
+              >
+                Ir a mi área
+              </Button>
+              <form action={signOut}>
+                <Button type="submit" variant="outline" size="sm">
+                  Salir
+                </Button>
+              </form>
+            </div>
+          </div>
+        </div>
       </header>
 
-      <BancoDemoForm defaultCode={codeParam === '' ? undefined : codeParam} />
-    </main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">
+        <h1 className="type-display-3">Pago de matrícula UNFV</h1>
+        <p className="mt-2 type-caption text-muted-foreground">
+          Banco demo · ventanilla simulada del webhook de pagos (RN-09/RN-10)
+        </p>
+
+        <section
+          aria-labelledby="ventanilla-banco"
+          className="mt-8 max-w-xl rounded-xl border border-border bg-card p-6"
+        >
+          <h2 id="ventanilla-banco" className="type-display-1">
+            Ventanilla de pago
+          </h2>
+          <p className="mt-2 mb-6 type-body text-muted-foreground">
+            Simulación de la ventanilla bancaria: como en un banco real, la
+            ventanilla no conoce tu matrícula. Ingresa el código de pago y el
+            monto tal como figuran en tu vista de matrícula. La operación viaja
+            firmada al webhook de la universidad (RN-09), que confirma la
+            matrícula si el importe coincide (RN-10).
+          </p>
+
+          <BancoDemoForm defaultCode={codeParam === '' ? undefined : codeParam} />
+        </section>
+      </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-6 py-4">
+          <p className="type-caption text-muted-foreground">
+            Banco demo de la asignatura Análisis y Diseño de Sistemas OO ·
+            Universidad Nacional Federico Villarreal · Datos ficticios, sin
+            dinero real
+          </p>
+        </div>
+      </footer>
+    </div>
   )
 }

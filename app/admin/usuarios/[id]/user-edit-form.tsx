@@ -4,6 +4,20 @@ import { useActionState } from 'react'
 
 import { UserRole } from '@/app/generated/prisma/enums'
 import { ROLE_LABELS } from '@/app/lib/role-labels'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@/components/ui/field'
+import { Label } from '@/components/ui/label'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select'
 
 import { updateUser, type UserActionState } from '../actions'
 
@@ -22,64 +36,63 @@ export function UserEditForm({
   )
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
+    <form action={formAction} className="mt-6">
       <input type="hidden" name="id" value={id} />
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="role">Rol</FieldLabel>
+          <NativeSelect id="role" name="role" defaultValue={role}>
+            {(Object.values(UserRole) as UserRole[]).map((value) => (
+              <NativeSelectOption key={value} value={value}>
+                {ROLE_LABELS[value]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Rol
-        <select
-          name="role"
-          defaultValue={role}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        >
-          {(Object.values(UserRole) as UserRole[]).map((value) => (
-            <option key={value} value={value}>
-              {ROLE_LABELS[value]} ({value})
-            </option>
-          ))}
-        </select>
-      </label>
+        <FieldSet>
+          <FieldLegend>Estado de la cuenta</FieldLegend>
+          <Field orientation="horizontal" className="gap-2">
+            <input
+              id="active-true"
+              type="radio"
+              name="active"
+              value="true"
+              defaultChecked={active}
+              className="size-5 accent-primary-pressed"
+            />
+            <Label htmlFor="active-true" className="font-normal">
+              Activo — puede iniciar sesión
+            </Label>
+          </Field>
+          <Field orientation="horizontal" className="gap-2">
+            <input
+              id="active-false"
+              type="radio"
+              name="active"
+              value="false"
+              defaultChecked={!active}
+              className="size-5 accent-primary-pressed"
+            />
+            <Label htmlFor="active-false" className="font-normal">
+              Desactivado — se le bloquea el acceso
+            </Label>
+          </Field>
+        </FieldSet>
 
-      <fieldset className="flex flex-col gap-2 text-sm font-medium text-gray-700">
-        <legend>Estado de la cuenta</legend>
-        <label className="flex items-center gap-2 font-normal">
-          <input
-            type="radio"
-            name="active"
-            value="true"
-            defaultChecked={active}
-            className="accent-blue-600"
-          />
-          Activo — puede iniciar sesión
-        </label>
-        <label className="flex items-center gap-2 font-normal">
-          <input
-            type="radio"
-            name="active"
-            value="false"
-            defaultChecked={!active}
-            className="accent-blue-600"
-          />
-          Desactivado — se le bloquea el acceso
-        </label>
-      </fieldset>
+        {state?.error !== undefined && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
+        {state === null && pending && (
+          <p className="type-caption text-muted-foreground">Guardando…</p>
+        )}
 
-      {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-      {state === null && pending && (
-        <p className="text-sm text-gray-500">Guardando…</p>
-      )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Guardando…' : 'Guardar cambios'}
-      </button>
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? 'Guardando…' : 'Guardar cambios'}
+        </Button>
+      </FieldGroup>
     </form>
   )
 }

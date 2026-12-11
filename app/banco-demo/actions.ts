@@ -32,7 +32,7 @@ export async function payInBancoDemo(
   // S11: cualquier rol con sesión puede operar el banco demo.
   const user = await getSessionUser()
   if (user === null) {
-    return { error: 'Tu sesión expiró. Volvé a iniciar sesión para operar el banco demo.' }
+    return { error: 'Tu sesión expiró. Vuelve a iniciar sesión para operar el banco demo.' }
   }
 
   const paymentCode = String(formData.get('codigo') ?? '').trim()
@@ -40,10 +40,10 @@ export async function payInBancoDemo(
   const bankReference = String(formData.get('referencia') ?? '').trim()
 
   if (paymentCode === '') {
-    return { error: 'Ingresá el código de pago que figura en la matrícula.' }
+    return { error: 'Ingresa el código de pago que figura en la matrícula.' }
   }
   if (!AMOUNT_TEXT.test(amountText)) {
-    return { error: 'Ingresá el monto a pagar como número decimal positivo (ej. 350.00).' }
+    return { error: 'Ingresa el monto a pagar como número decimal positivo (ej. 350.00).' }
   }
 
   const secret = process.env.BANCO_WEBHOOK_SECRET
@@ -66,7 +66,7 @@ export async function payInBancoDemo(
   const requestHeaders = await headers()
   const host = requestHeaders.get('host')
   if (host === null) {
-    return { error: 'No se pudo determinar la dirección del servidor. Intentá de nuevo.' }
+    return { error: 'No se pudo determinar la dirección del servidor. Intenta de nuevo.' }
   }
   const protocol = requestHeaders.get('x-forwarded-proto') ?? 'http'
   const url = new URL('/api/webhook/banco', `${protocol}://${host}`)
@@ -83,7 +83,7 @@ export async function payInBancoDemo(
     })
   } catch {
     return {
-      error: 'El banco demo no pudo contactar al webhook de la universidad. Intentá de nuevo.',
+      error: 'El banco demo no pudo contactar al webhook de la universidad. Intenta de nuevo.',
     }
   }
 
@@ -120,5 +120,5 @@ export async function payInBancoDemo(
     }
   }
 
-  return { error: message ?? 'El pago no pudo procesarse. Intentá de nuevo.' }
+  return { error: message ?? 'El pago no pudo procesarse. Intenta de nuevo.' }
 }

@@ -2,6 +2,15 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select'
+
 import {
   updateStudent,
   type SchoolOption,
@@ -9,8 +18,9 @@ import {
 } from '../actions'
 
 /**
- * Editable student fields (RF-03). The student code and email are immutable
- * once registered (S5), so the detail page shows them read-only instead.
+ * Campos editables del estudiante (RF-03). El código y el correo no se
+ * pueden modificar una vez registrados (S5), por eso la ficha los muestra
+ * como solo lectura.
  */
 export function StudentEditForm({
   id,
@@ -31,62 +41,54 @@ export function StudentEditForm({
   )
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
+    <form action={formAction} className="mt-6">
       <input type="hidden" name="id" value={id} />
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="firstName">Nombres</FieldLabel>
+          <Input
+            id="firstName"
+            type="text"
+            name="firstName"
+            required
+            maxLength={100}
+            defaultValue={firstName}
+          />
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Nombres
-        <input
-          type="text"
-          name="firstName"
-          required
-          maxLength={100}
-          defaultValue={firstName}
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="lastName">Apellidos</FieldLabel>
+          <Input
+            id="lastName"
+            type="text"
+            name="lastName"
+            required
+            maxLength={100}
+            defaultValue={lastName}
+          />
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Apellidos
-        <input
-          type="text"
-          name="lastName"
-          required
-          maxLength={100}
-          defaultValue={lastName}
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="schoolId">Escuela profesional</FieldLabel>
+          <NativeSelect id="schoolId" name="schoolId" required defaultValue={schoolId}>
+            {schools.map((school) => (
+              <NativeSelectOption key={school.id} value={school.id}>
+                {school.name} — {school.facultyName}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Escuela profesional
-        <select
-          name="schoolId"
-          required
-          defaultValue={schoolId}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        >
-          {schools.map((school) => (
-            <option key={school.id} value={school.id}>
-              {school.name} — {school.facultyName}
-            </option>
-          ))}
-        </select>
-      </label>
+        {state?.error !== undefined && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
 
-      {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Guardando…' : 'Guardar cambios'}
-      </button>
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? 'Guardando…' : 'Guardar cambios'}
+        </Button>
+      </FieldGroup>
     </form>
   )
 }

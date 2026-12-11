@@ -2,6 +2,11 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+
 import { payInBancoDemo, type BancoDemoActionState } from './actions'
 
 /**
@@ -17,63 +22,67 @@ export function BancoDemoForm({ defaultCode }: { defaultCode?: string }) {
   )
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Código de pago
-        <input
-          name="codigo"
-          defaultValue={defaultCode ?? ''}
-          required
-          placeholder="UNFV-20261-20230045"
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-        />
-      </label>
+    <form action={formAction}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="codigo">Código de pago</FieldLabel>
+          <Input
+            id="codigo"
+            name="codigo"
+            defaultValue={defaultCode ?? ''}
+            required
+            placeholder="UNFV-20261-20230045"
+            className="font-mono"
+          />
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Monto a pagar (S/)
-        <input
-          name="monto"
-          required
-          inputMode="decimal"
-          placeholder="350.00"
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="monto">Monto a pagar (S/)</FieldLabel>
+          <Input
+            id="monto"
+            name="monto"
+            required
+            inputMode="decimal"
+            placeholder="350.00"
+          />
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Referencia bancaria (opcional)
-        <input
-          name="referencia"
-          placeholder="OP-123456"
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="referencia">
+            Referencia bancaria (opcional)
+          </FieldLabel>
+          <Input
+            id="referencia"
+            name="referencia"
+            placeholder="OP-123456"
+            className="font-mono"
+          />
+        </Field>
 
-      {state !== null && 'error' in state && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {state.error}
+        {state !== null && 'error' in state && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
+        {state !== null && 'success' in state && (
+          <Alert className="border-success-surface bg-success-surface text-success">
+            <AlertDescription className="font-medium text-success">
+              {state.success}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? 'Procesando…' : 'Pagar'}
+        </Button>
+
+        <p className="type-caption text-muted-foreground">
+          El banco demo firma la operación con HMAC y la envía al webhook de la
+          universidad, que confirma o rechaza el pago según el importe
+          (RN-09/RN-10). Un monto distinto al de la matrícula genera un código
+          nuevo para reintentar.
         </p>
-      )}
-      {state !== null && 'success' in state && (
-        <p className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          {state.success}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Procesando…' : 'Pagar'}
-      </button>
-
-      <p className="text-xs text-gray-500">
-        El banco demo firma la operación con HMAC y la envía al webhook de la
-        universidad, que confirma o rechaza el pago según el importe (RN-09/10).
-        Un monto distinto al de la matrícula genera un código nuevo para
-        reintentar.
-      </p>
+      </FieldGroup>
     </form>
   )
 }

@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
+
 import { StudentStatus, UserRole } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
 import { studentStatusLabel } from '@/app/lib/registros'
 import { requireRole } from '@/app/lib/require-role'
+import { Badge } from '@/components/ui/badge'
 
 import { loadSchoolOptions } from '../school-options'
 import { StudentStatusForm } from '../student-status-form'
@@ -32,36 +35,57 @@ export default async function EstudianteDetallePage({
   const schools = await loadSchoolOptions()
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/registros/estudiantes" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a estudiantes
+    <div className="flex flex-col gap-6">
+      <Link
+        href="/registros/estudiantes"
+        className="inline-flex w-fit items-center gap-2 type-caption text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Volver a estudiantes
       </Link>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">
-          {student.firstName} {student.lastName}
-        </h1>
-        <dl className="mt-4 flex flex-col gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Código:</dt>
-            <dd className="text-gray-900">{student.studentCode}</dd>
+      <div className="max-w-2xl rounded-xl border border-border bg-card p-6">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="type-display-2">
+            {student.firstName} {student.lastName}
+          </h1>
+          <Badge
+            variant={
+              student.status === StudentStatus.ENABLED ? 'success' : 'secondary'
+            }
+          >
+            {studentStatusLabel(student.status)}
+          </Badge>
+        </header>
+
+        <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <dt className="type-caption font-semibold uppercase tracking-wide text-muted-foreground">
+              Código
+            </dt>
+            <dd className="font-mono type-body text-foreground">
+              {student.studentCode}
+            </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Escuela:</dt>
-            <dd className="text-gray-900">
+          <div className="flex flex-col gap-1">
+            <dt className="type-caption font-semibold uppercase tracking-wide text-muted-foreground">
+              Usuario
+            </dt>
+            <dd className="type-body text-foreground">
+              {student.user?.email ?? '—'}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <dt className="type-caption font-semibold uppercase tracking-wide text-muted-foreground">
+              Escuela
+            </dt>
+            <dd className="type-body text-foreground">
               {student.school.name} — {student.school.faculty.name}
             </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Usuario:</dt>
-            <dd className="text-gray-900">{student.user?.email ?? '—'}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Estado:</dt>
-            <dd className="text-gray-900">{studentStatusLabel(student.status)}</dd>
-          </div>
         </dl>
-        <p className="mt-3 text-xs text-gray-500">
+
+        <p className="mt-4 type-caption text-muted-foreground">
           El código y el correo no se pueden modificar después del registro. El
           plan de estudios se elige al matricular al estudiante.
         </p>
@@ -73,17 +97,22 @@ export default async function EstudianteDetallePage({
           schoolId={student.schoolId.toString()}
           schools={schools}
         />
-
-        <div className="mt-6 border-t border-gray-100 pt-6">
-          <h2 className="text-sm font-semibold text-gray-900">Estado del estudiante</h2>
-          <p className="mt-1 mb-3 text-sm text-gray-500">
-            {student.status === StudentStatus.ENABLED
-              ? 'El estudiante está habilitado. Inhabilitarlo es la baja del sistema: no se borra ningún registro.'
-              : 'El estudiante está inhabilitado (baja). Podés habilitarlo nuevamente.'}
-          </p>
-          <StudentStatusForm id={student.id.toString()} status={student.status} />
-        </div>
       </div>
+
+      <section
+        aria-labelledby="estado-estudiante"
+        className="max-w-2xl rounded-xl border border-border bg-card p-6"
+      >
+        <h2 id="estado-estudiante" className="type-display-1">
+          Estado del estudiante
+        </h2>
+        <p className="mt-2 mb-4 type-caption text-muted-foreground">
+          {student.status === StudentStatus.ENABLED
+            ? 'El estudiante está habilitado. Inhabilitarlo es la baja del sistema: no se borra ningún registro.'
+            : 'El estudiante está inhabilitado (baja). Puedes habilitarlo nuevamente.'}
+        </p>
+        <StudentStatusForm id={student.id.toString()} status={student.status} />
+      </section>
     </div>
   )
 }
