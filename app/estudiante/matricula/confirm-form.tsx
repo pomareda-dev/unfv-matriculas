@@ -2,11 +2,15 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Field, FieldDescription, FieldGroup } from '@/components/ui/field'
+
 import { registerMyEnrollment, type EnrollmentActionState } from './actions'
 
 /**
  * Confirmación de la matrícula (RF-06): la selección viaja oculta y el
- * servidor revalida TODO en la transacción (RN-03..08) antes de registrar.
+ * servidor revalida todo en la transacción (RN-03..08) antes de registrar.
  */
 export function ConfirmEnrollmentForm({
   termId,
@@ -27,23 +31,23 @@ export function ConfirmEnrollmentForm({
         <input key={id} type="hidden" name="secciones" value={id} />
       ))}
 
-      {state !== null && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
+      <FieldGroup>
+        {state !== null && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Registrando…' : 'Confirmar matrícula'}
-      </button>
-      <p className="text-xs text-gray-500">
-        Al confirmar se validan periodo, habilitación, prerrequisitos,
-        vacantes y cruces de horario en una sola transacción.
-      </p>
+        <Field>
+          <Button type="submit" size="lg" disabled={pending}>
+            {pending ? 'Registrando…' : 'Confirmar matrícula'}
+          </Button>
+          <FieldDescription>
+            Al confirmar se validan periodo, habilitación, prerrequisitos,
+            vacantes y cruces de horario en una sola transacción.
+          </FieldDescription>
+        </Field>
+      </FieldGroup>
     </form>
   )
 }

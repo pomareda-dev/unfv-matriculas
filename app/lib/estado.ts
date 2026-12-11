@@ -32,7 +32,7 @@ const CLOSING_EVENTS: Record<EnrollmentStatus, { title: string; detail: string }
   [EnrollmentStatus.PENDING_PAYMENT]: {
     title: 'Pendiente de pago',
     detail:
-      'La matrícula espera el pago del ciclo: presentá el código de pago en el banco demo para confirmarla.',
+      'La matrícula espera el pago del ciclo: presenta el código de pago en el banco demo para confirmarla.',
   },
   [EnrollmentStatus.IN_PAYMENT_VALIDATION]: {
     title: 'En validación de pago',
@@ -41,7 +41,7 @@ const CLOSING_EVENTS: Record<EnrollmentStatus, { title: string; detail: string }
   [EnrollmentStatus.REJECTED]: {
     title: 'Matrícula rechazada',
     detail:
-      'El pago no se pudo validar y la matrícula quedó rechazada. Escribí a Registraduría para regularizarla.',
+      'El pago no se pudo validar y la matrícula quedó rechazada. Escribe a Registros para regularizarla.',
   },
 }
 
@@ -52,7 +52,7 @@ const CLOSING_EVENTS: Record<EnrollmentStatus, { title: string; detail: string }
  */
 const PENDING_PAYMENT_WITHOUT_CODE = {
   title: 'Pendiente de pago',
-  detail: 'La matrícula espera el pago del ciclo: generá tu código de pago en la sección Matrícula.',
+  detail: 'La matrícula espera el pago del ciclo: genera tu código de pago en la sección Matrícula.',
 }
 
 /** Intento de pago, en el shape serializable que consume el builder. */

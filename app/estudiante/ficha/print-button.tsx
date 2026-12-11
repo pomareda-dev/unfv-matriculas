@@ -1,5 +1,9 @@
 'use client'
 
+import { Printer } from '@phosphor-icons/react'
+
+import { Button } from '@/components/ui/button'
+
 /**
  * F7 (S9): impresión de la ficha. `window.print()` dispara el bloque
  * `@media print` de app/globals.css, donde el chrome del área
@@ -7,12 +11,13 @@
  */
 export function PrintButton() {
   return (
-    <button
+    <Button
       type="button"
       onClick={() => window.print()}
-      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 print:hidden"
+      className="print:hidden"
     >
+      <Printer data-icon="inline-start" />
       Imprimir ficha
-    </button>
+    </Button>
   )
 }

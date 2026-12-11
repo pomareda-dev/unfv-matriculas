@@ -18,11 +18,19 @@ export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
   [EnrollmentStatus.REJECTED]: 'Rechazada',
 }
 
+/**
+ * Clases del estado de matrícula sobre un `Badge` (docs/DESIGN.md):
+ * superficies semánticas con etiqueta textual, nunca solo color. Cada
+ * estado define borde, fondo y texto para que el mismo mapa sirva en
+ * cualquier superficie del design system.
+ */
 export const ENROLLMENT_STATUS_STYLES: Record<EnrollmentStatus, string> = {
-  [EnrollmentStatus.PENDING_PAYMENT]: 'bg-amber-50 text-amber-700 border-amber-200',
-  [EnrollmentStatus.IN_PAYMENT_VALIDATION]: 'bg-blue-50 text-blue-700 border-blue-200',
-  [EnrollmentStatus.CONFIRMED]: 'bg-green-50 text-green-700 border-green-200',
-  [EnrollmentStatus.REJECTED]: 'bg-red-50 text-red-700 border-red-200',
+  [EnrollmentStatus.PENDING_PAYMENT]: 'border-border bg-muted text-foreground',
+  [EnrollmentStatus.IN_PAYMENT_VALIDATION]:
+    'border-ring/40 bg-background text-foreground',
+  [EnrollmentStatus.CONFIRMED]: 'border-transparent bg-success-surface text-success',
+  [EnrollmentStatus.REJECTED]:
+    'border-destructive/40 bg-destructive/10 text-destructive',
 }
 
 /** Matrícula del estudiante en el ciclo, con ítems y horarios para la vista. */

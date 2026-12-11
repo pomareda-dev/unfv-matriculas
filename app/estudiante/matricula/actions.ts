@@ -26,13 +26,13 @@ export async function registerMyEnrollment(
   if (student === null) {
     return {
       error:
-        'No encontramos tu registro de estudiante vinculado a esta cuenta. Escribí a Registraduría para regularizar tu registro.',
+        'No encontramos tu registro de estudiante vinculado a esta cuenta. Escribe a Registros para regularizar tu registro.',
     }
   }
 
   const termIdRaw = String(formData.get('ciclo') ?? '').trim()
   if (!/^\d+$/.test(termIdRaw)) {
-    return { error: 'El ciclo de la selección no es válido. Volvé a armar la matrícula desde la oferta.' }
+    return { error: 'El ciclo de la selección no es válido. Vuelve a armar la matrícula desde la oferta.' }
   }
   const termId = BigInt(termIdRaw)
 
