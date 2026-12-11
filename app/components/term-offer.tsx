@@ -3,14 +3,26 @@ import {
   groupOfferBySchool,
   type OfferSectionView,
 } from '@/app/lib/oferta'
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 /**
- * Shared offer rendering (RF-05): sections grouped by school with
- * schedules and free slots. Used by /estudiante/oferta and the public
- * landing `/`, so both views show the exact same catalog.
+ * Render compartido de la oferta (RF-05): secciones agrupadas por escuela
+ * con horarios y vacantes libres. Lo usan /estudiante/oferta y la landing
+ * pública `/`, así ambas vistas muestran el mismo catálogo.
  *
- * `selectable` (F5): renders one checkbox per section (name="secciones")
- * for the enrollment flow; the public landing omits it.
+ * `selectable` (F5): un checkbox nativo por sección (name="secciones")
+ * para el flujo de matrícula; la landing pública lo omite. Las secciones
+ * sin vacantes siguen visibles pero deshabilitadas (docs/DESIGN.md:
+ * «las opciones no disponibles siguen visibles, pero no se pueden
+ * seleccionar», con etiqueta textual además del color).
  */
 export function TermOffer({
   sections,
@@ -21,7 +33,7 @@ export function TermOffer({
 }) {
   if (sections.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">
+      <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center type-body text-muted-foreground">
         Este ciclo todavía no tiene secciones publicadas para esta consulta.
       </p>
     )
@@ -34,33 +46,31 @@ export function TermOffer({
       {groups.map((group) => (
         <section
           key={group.schoolId}
-          className="overflow-hidden rounded-xl border border-gray-200 bg-white"
+          className="overflow-hidden rounded-xl border border-border bg-card"
         >
-          <header className="border-b border-gray-200 bg-gray-50 px-4 py-3">
-            <h3 className="text-sm font-semibold text-gray-900">
-              {group.schoolName}
-              <span className="ml-2 text-xs font-normal text-gray-400">
-                ({group.schoolCode})
-              </span>
-            </h3>
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-4 py-3">
+            <h3 className="type-label">{group.schoolName}</h3>
+            <Badge variant="secondary" className="font-mono">
+              {group.schoolCode}
+            </Badge>
           </header>
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
-              <tr>
-                {selectable && <th className="px-4 py-2 font-semibold">Elegir</th>}
-                <th className="px-4 py-2 font-semibold">Curso</th>
-                <th className="px-4 py-2 font-semibold">Sección</th>
-                <th className="px-4 py-2 font-semibold">Docente</th>
-                <th className="px-4 py-2 font-semibold">Créditos</th>
-                <th className="px-4 py-2 font-semibold">Horarios</th>
-                <th className="px-4 py-2 font-semibold">Vacantes libres</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+          <Table className="text-sm">
+            <TableHeader>
+              <TableRow>
+                {selectable && <TableHead>Elegir</TableHead>}
+                <TableHead>Curso</TableHead>
+                <TableHead>Sección</TableHead>
+                <TableHead>Docente</TableHead>
+                <TableHead>Créditos</TableHead>
+                <TableHead>Horarios</TableHead>
+                <TableHead>Vacantes libres</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {group.sections.map((section) => (
-                <tr key={section.id} className="hover:bg-gray-50">
+                <TableRow key={section.id}>
                   {selectable && (
-                    <td className="px-4 py-3">
+                    <TableCell>
                       <input
                         type="checkbox"
                         name="secciones"
@@ -71,41 +81,37 @@ export function TermOffer({
                             ? 'Sin vacantes libres'
                             : undefined
                         }
-                        className="size-4 accent-blue-600"
+                        className="size-5 accent-primary-pressed"
                       />
-                    </td>
+                    </TableCell>
                   )}
-                  <td className="px-4 py-3 text-gray-700">
-                    <span className="font-medium text-gray-900">
-                      {section.courseCode}
-                    </span>{' '}
+                  <TableCell>
+                    <span className="font-medium">{section.courseCode}</span>{' '}
                     — {section.courseName}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-gray-900">
+                  </TableCell>
+                  <TableCell className="font-medium">
                     {section.sectionCode}
-                  </td>
-                  <td className="px-4 py-3 text-gray-700">{section.teacher}</td>
-                  <td className="px-4 py-3 text-gray-700">{section.credits}</td>
-                  <td className="px-4 py-3 text-gray-700">
-                    {summarizeSchedule(section.scheduleSlots)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>{section.teacher}</TableCell>
+                  <TableCell>{section.credits}</TableCell>
+                  <TableCell>{summarizeSchedule(section.scheduleSlots)}</TableCell>
+                  <TableCell>
                     {section.freeSlots === 0 ? (
-                      <span className="font-medium text-red-600">Sin vacantes</span>
+                      <Badge variant="secondary">Sin vacantes</Badge>
                     ) : (
-                      <span className="font-medium text-gray-900">
+                      <span className="font-medium">
                         {section.freeSlots}
-                        <span className="font-normal text-gray-400">
+                        <span className="font-normal text-muted-foreground">
                           {' '}
                           de {section.totalSlots}
                         </span>
                       </span>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </section>
       ))}
     </div>

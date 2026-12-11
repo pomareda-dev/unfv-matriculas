@@ -28,7 +28,10 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
 ## Tasks
 
 - [x] T1 | S1 | Commit base en la rama: `docs/DESIGN.md` (sin trackear) y `skills-lock.json` (modificado) | commit: 51a296e
-- [ ] T2 | S3, S4 | Inicializar shadcn + mapear tokens Sainsbury (paleta, tamaño, tipografía, foco) a `globals.css`/`components.json` | commit: —
+- [x] T2 | S3, S4 | Inicializar shadcn (base-lyra, 16 componentes) + tokens Sainsbury (paleta,
+  radios 2/12px, breakpoints 576/768/992/1200, Arial, foco 3px #135CA3, escala tipográfica,
+  hover/pressed del naranja, success, plum) en `globals.css` + cva de componentes restilados
+  (controles 48px) | commit: 1a186fc
 - [ ] T3 | S2, S3, S4 | Rediseño de layout raíz + navegación por rol + landing pública en `/` | commit: —
 - [ ] T4 | S3, S4 | Rediseño de las áreas por rol: login, estudiante (oferta, matrícula, dashboard, ficha), académico, admin, registros, tesorería, banco-demo | commit: —
 - [ ] T5 | S5 | Pasada de español neutro: textos visibles, mensajes de error, comentarios y documentación (README + docs/) | commit: —
@@ -58,3 +61,6 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   slice de ~400: 632 son la referencia de diseño (`docs/DESIGN.md`, documento importado, no
   código) y 55 el lockfile de skills; se registra como límite deliberado del slice de
   preparación. El delivery shape al publicar se decide con el usuario (L2: sin push).
+- L5 (límite de slice 2): el commit 1a186fc (T2) suma ~2.6k líneas authored, casi todo
+  generado (package-lock, 16 componentes shadcn, CSS de tokens); authored deliberado
+  ≈140 líneas (globals.css, layout.tsx, ediciones cva). Slice de infraestructura, no de lógica.
