@@ -29,10 +29,10 @@ rol por ruta. Rama: `feat/f1-autenticacion-usuarios`. El usuario revisa antes de
 
 | ID | Spec | Ruta | Tarea | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1 | inline | Deps `@supabase/ssr` + `@supabase/supabase-js`; clientes Supabase (server/proxy) | — |
-| T2 | S1, S9 | inline | Sesión real: `getSessionUser()` (Supabase + join `app_user`) + access map + proxy real; eliminar stub cookie | — |
-| T3 | S2 | inline | `/login` real (server action `signInWithPassword` + chequeo `app_user`) + logout + errores en español | — |
-| T4 | S6, S7, S8 | inline | `npm run db:seed`: 5 usuarios auth + filas `app_user` enlazadas, idempotente | — |
+| T1 | S1 | inline | Deps `@supabase/ssr` + `@supabase/supabase-js`; clientes Supabase (server/proxy) | 2ecca83 |
+| T2 | S1, S9 | inline | Sesión real: `getSessionUser()` (Supabase + join `app_user`) + access map + proxy real; eliminar stub cookie | c51cf1e |
+| T3 | S2 | inline | `/login` real (server action `signInWithPassword` + chequeo `app_user`) + logout + errores en español | c51cf1e |
+| T4 | S6, S7, S8 | inline | `npm run db:seed`: 5 usuarios auth + filas `app_user` enlazadas, idempotente | 7a6da88 |
 | T5 | S3, S4 | inline | Áreas por rol con guard server-side en layout: `/estudiante`, `/registros`, `/academico`, `/tesoreria`, `/admin` | — |
 | T6 | S5 | inline | CRUD usuarios en `/admin` (RF-12): lista, alta, detalle, rol, activar/desactivar | — |
 | T7 | S1-S4 | inline | Tests + verificación e2e local (login por rol, redirect de rol incorrecto) + cierre | — |
@@ -41,3 +41,5 @@ rol por ruta. Rama: `feat/f1-autenticacion-usuarios`. El usuario revisa antes de
 
 - L1: "Implementa la Fase 1 de @docs/planificacion/04-plan-implementacion.md en una nueva rama y haz los commits, lo voy a revisar antes del push y PR. Hazme todas las preguntas necesarias."
 - L2 (decisiones del usuario): RF-12 con CRUD completo en F1; seed por script npm con Admin API; confirmación de email desactivada (ya estaba en config local); `Demo1234!` para los 5 demo. `.env` queda a cargo del usuario (S10).
+- L3 (verificación T4): seed ejecutado 2× contra el stack local (creación + re-ejecución idempotente); login por password verificado contra GoTrue (`estudiante@demo`/`Demo1234!` → access_token); 5 filas `app_user` enlazadas por `authUserId`. Nota: las columnas Prisma quedaron camelCase (solo las tablas tienen `@@map`); el upsert PostgREST usa `authUserId`.
+- L4 (riesgo para fase posterior, no F1): las tablas creadas por Prisma no tienen RLS y el schema `public` queda expuesto por PostgREST; la app no usa PostgREST (Prisma directo), pero antes del deploy público (F8) conviene evaluar RLS o desexponer el schema.
