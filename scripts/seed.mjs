@@ -40,7 +40,7 @@ const SKIP_ACADEMIC = process.argv.includes('--skip-academic')
 if (SUPABASE_URL === undefined || SERVICE_ROLE_KEY === undefined) {
   console.error(
     'Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY. ' +
-      'Obtené los valores con `supabase status` y agregalos a .env.',
+      'Obtén los valores con `supabase status` y agrégalos a .env.',
   )
   process.exit(1)
 }
@@ -209,7 +209,7 @@ async function seedDemoStudents(byEmail) {
     if (schoolId === undefined) {
       throw new Error(
         `Escuela ${schoolCode} no encontrada en professional_school. ` +
-          'Corré el seed de oferta académica antes del de estudiantes.',
+          'Corre el seed de oferta académica antes del de estudiantes.',
       )
     }
 

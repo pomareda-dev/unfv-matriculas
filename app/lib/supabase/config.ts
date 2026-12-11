@@ -16,7 +16,7 @@ export function assertSupabaseEnv(): void {
   if (SUPABASE_URL === '' || SUPABASE_ANON_KEY === '') {
     throw new Error(
       'Faltan las variables de entorno de Supabase: NEXT_PUBLIC_SUPABASE_URL y ' +
-        'NEXT_PUBLIC_SUPABASE_ANON_KEY. Obtenlas con `supabase status` y agregalas a .env.',
+        'NEXT_PUBLIC_SUPABASE_ANON_KEY. Obtén los valores con `supabase status` y agrégalos a .env.',
     )
   }
 }

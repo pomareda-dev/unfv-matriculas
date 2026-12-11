@@ -14,7 +14,7 @@ export function createSupabaseAdminClient() {
   if (url === '' || serviceKey === '') {
     throw new Error(
       'Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY. ' +
-        'Obtené los valores con `supabase status` y agregalas a .env.',
+        'Obtén los valores con `supabase status` y agrégalos a .env.',
     )
   }
 
