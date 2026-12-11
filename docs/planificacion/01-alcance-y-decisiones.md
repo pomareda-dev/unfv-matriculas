@@ -70,6 +70,14 @@ las reglas de negocio y transacciones para integridad.
    cursos aprobados. Decisión: los prerrequisitos se validan contra las matrículas CONFIRMADAS
    de ciclos anteriores del estudiante (proxy de "curso llevado"). Es un gap del análisis original
    que se documenta aquí para no inventar entidades nuevas fuera del alcance.
+6. **Monto incorrecto → reintento (no rechazo terminal).** El documento define que la matrícula
+   pasa a `REJECTED` cuando el pago no se valida (RN-10). Decisión F6: un pago con monto
+   incorrecto marca solo ese intento `payment.status = REJECTED` (histórico), devuelve la
+   matrícula a `PENDING_PAYMENT` y genera un código de pago nuevo para reintentar. Consecuencia:
+   el estado de matrícula `REJECTED` queda fuera del alcance del flujo de pagos (no hay transición
+   que lo alcance); sigue existiendo en el modelo para futuras reglas. Motivo: amabilidad de la
+   demo — sin reintento, un pago fallido bloquearía el ciclo del estudiante de forma terminal
+   (la unicidad `student_id + term_id` impediría re-matricularse).
 
 ## 6. Reglas de negocio a implementar (RN-01..RN-10)
 

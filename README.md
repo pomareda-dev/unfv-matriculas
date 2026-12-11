@@ -9,8 +9,11 @@ validaciones, RF-06/07) completada en la rama `feat/f5-matricula`**:
 selección de secciones con registro en una sola transacción (`FOR UPDATE`
 por sección, RN-03..RN-08) desde la cuenta del estudiante y en la matrícula
 presencial de Registraduría, con tests de integración contra una base
-dedicada (incluido el test concurrente de la última vacante). El resto llega
-en las fases F6–F8 del
+dedicada (incluido el test concurrente de la última vacante). **F6 (pagos
+y banco demo, RF-08/09/10) completada en la rama `feat/f6-pagos`**:
+código de pago con reintentos, webhook del banco demo firmado con HMAC y
+`/tesoreria` para supervisar los pagos. El resto llega en las fases F7–F8
+del
 [plan de implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
@@ -38,12 +41,17 @@ en las fases F6–F8 del
    NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321"
    NEXT_PUBLIC_SUPABASE_ANON_KEY="<anon key de `supabase status`>"
    SUPABASE_SERVICE_ROLE_KEY="<service_role key de `supabase status`>"
+   BANCO_WEBHOOK_SECRET="<secreto HMAC del webhook del banco demo>"
    ```
 
    `DATABASE_URL` es el pooler transaccional (runtime de la app);
    `DIRECT_DATABASE_URL` es la conexión directa (migraciones de Prisma). Las
    claves de Supabase se obtienen con `npx supabase status` una vez levantado
    el stack (paso 3); `SUPABASE_SERVICE_ROLE_KEY` solo la usa el seed.
+   `BANCO_WEBHOOK_SECRET` (F6) firma las notificaciones del banco demo: la
+   misma cadena debe usar el servidor que corre la app (sin ella el webhook
+   rechaza todo con 500, fail-closed); para desarrollo local cualquier
+   cadena sirve, p. ej. `dev-banco-secret`.
 
 3. **Base de datos local**: `npm run db:init` levanta el stack de Supabase
    (`supabase start`; la primera corrida descarga imágenes de Docker), aplica
@@ -262,6 +270,44 @@ Fuera de alcance en F5 (llegan en F6+): código de pago, webhook del banco
 demo y transiciones a `CONFIRMED`. Sin migración nueva: los modelos de
 matrícula ya existían desde F0.
 
+## Cómo revisar la Fase 6
+
+Rama: `feat/f6-pagos`. Orden sugerido, de mayor a menor riesgo:
+
+1. **Webhook del banco** — `app/api/webhook/banco/route.ts` +
+   `app/lib/pagos.ts`: orden de guardas (secreto ausente → 500 fail-closed;
+   firma HMAC inválida → 401 sin efectos), comparación timing-safe sobre el
+   body crudo, y las transiciones `PENDING_PAYMENT → IN_PAYMENT_VALIDATION
+   → CONFIRMED` en una sola transacción (RN-10). El monto incorrecto marca
+   el intento `REJECTED`, devuelve la matrícula a `PENDING_PAYMENT` y genera
+   el código siguiente en la misma transacción (reintento, ver desvío 6 del
+   doc 01).
+2. **Acceso del webhook** — `app/lib/access.ts`: `PUBLIC_API_PREFIXES`
+   deja `/api/webhook/*` sin sesión (el banco no la tiene); su única
+   autenticación es la firma HMAC. Tests en
+   `app/lib/__tests__/access.test.ts`.
+3. **Lib de pagos** — `app/lib/pagos.ts`: `buildPaymentCode`
+   (`UNFV-20261-20230001`, sufijos `-2`/`-3` por reintento) y
+   `ensureActivePayment` (bloqueo `FOR UPDATE` de la matrícula, importe
+   copiado de `enrollment.amount`, RN-08). Tests unitarios (9) y de
+   integración (7).
+4. **Tests de integración del webhook** —
+   `test/integration/webhook.test.ts` (14 casos): firma válida/inválida,
+   monto incorrecto con reintento que confirma, idempotencia, 404/409/400.
+5. **UI** — `/banco-demo` (server action que firma con el secreto y POSTea
+   por HTTP real al webhook), `/tesoreria` (listado read-only con filtros),
+   y el código de pago visible en la ficha de matrícula del estudiante y de
+   Registraduría.
+6. **Migración** — `prisma/migrations/20261211183908_payment_retry_1n`:
+   `payment.enrollmentId` pierde el unique (1:N por reintento) y gana índice
+   común; `paymentCode` sigue único.
+7. **Checks** — `npm test` (106/106), `npm run test:integration` (50/50),
+   `npx tsc --noEmit`, `npm run build`, e2e contra el server de producción
+   (11/11: guardas, firma, confirmación, reintento, idempotencia).
+
+Fuera de alcance en F6 (llegan en F7+): dashboard del estudiante con
+estado y timeline, ficha imprimible, despliegue.
+
 ## Estructura del repo
 
 | Ruta | Contenido |
@@ -276,7 +322,7 @@ matrícula ya existían desde F0.
 
 ## Próximos pasos
 
-- **F6 — Pagos y banco demo**: `payment` + código de pago, `/banco-demo`,
-  webhook HMAC y supervisión de tesorería.
+- **F7 — Estado y ficha**: dashboard del estudiante con estado y timeline,
+  ficha de matrícula imprimible.
 - El roadmap completo con entregables por fase está en
   `docs/planificacion/04-plan-implementacion.md`.
