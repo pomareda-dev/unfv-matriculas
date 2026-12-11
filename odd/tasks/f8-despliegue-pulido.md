@@ -27,7 +27,7 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
 
 ## Tasks
 
-- [ ] T1 | S1 | Commit base en la rama: `docs/DESIGN.md` (sin trackear) y `skills-lock.json` (modificado) | commit: —
+- [x] T1 | S1 | Commit base en la rama: `docs/DESIGN.md` (sin trackear) y `skills-lock.json` (modificado) | commit: 51a296e
 - [ ] T2 | S3, S4 | Inicializar shadcn + mapear tokens Sainsbury (paleta, tamaño, tipografía, foco) a `globals.css`/`components.json` | commit: —
 - [ ] T3 | S2, S3, S4 | Rediseño de layout raíz + navegación por rol + landing pública en `/` | commit: —
 - [ ] T4 | S3, S4 | Rediseño de las áreas por rol: login, estudiante (oferta, matrícula, dashboard, ficha), académico, admin, registros, tesorería, banco-demo | commit: —
@@ -50,3 +50,11 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   locales» (sin push ni PR); español: «Todo en español» (textos visibles + comentarios +
   documentación de proyecto, en español neutro); archivos sueltos: «Commitear en la rama»
   (`docs/DESIGN.md` y `skills-lock.json` entran al primer commit de la rama).
+- L4 (entrevista PRODUCT.md, requisitos de impeccable antes del rediseño): identidad → «Wordmark
+  textual UNFV» (sin logotipo oficial); landing pública → «Solo consulta pública» (la vista de
+  oferta del F4 manda, con acceso discreto al login); accesibilidad → «WCAG 2.2 AA».
+  `PRODUCT.md` escrito en la raíz con estos hechos confirmados.
+- L3 (límite de slice): los commits 51a296e + 0f9d6b1 suman 739 líneas, por encima del
+  slice de ~400: 632 son la referencia de diseño (`docs/DESIGN.md`, documento importado, no
+  código) y 55 el lockfile de skills; se registra como límite deliberado del slice de
+  preparación. El delivery shape al publicar se decide con el usuario (L2: sin push).
