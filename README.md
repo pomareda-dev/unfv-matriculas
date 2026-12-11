@@ -2,8 +2,11 @@
 
 Aplicación Next.js para gestionar la matrícula universitaria: oferta académica,
 estudiantes, matrícula con reglas de negocio y pagos. Estado actual:
-**Fase 0 completada** — base técnica lista (base de datos local + login demo);
-las funcionalidades de negocio llegan en las fases F1–F8 del
+**F0 (base técnica) y F1 (autenticación real + usuarios por rol) completadas y
+mergeadas en `main`**; **F2 (oferta académica, RF-04) completada en la rama
+`feat/f2-oferta-academica`**: CRUDs de facultades, escuelas, planes, cursos con
+prerrequisitos, ciclos y secciones con horarios, más la semilla `2026-I`. El
+resto llega en las fases F3–F8 del
 [plan de implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
@@ -28,10 +31,15 @@ las funcionalidades de negocio llegan en las fases F1–F8 del
    ```bash
    DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:6543/postgres?pgbouncer=true&connection_limit=1"
    DIRECT_DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+   NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321"
+   NEXT_PUBLIC_SUPABASE_ANON_KEY="<anon key de `supabase status`>"
+   SUPABASE_SERVICE_ROLE_KEY="<service_role key de `supabase status`>"
    ```
 
    `DATABASE_URL` es el pooler transaccional (runtime de la app);
-   `DIRECT_DATABASE_URL` es la conexión directa (migraciones de Prisma).
+   `DIRECT_DATABASE_URL` es la conexión directa (migraciones de Prisma). Las
+   claves de Supabase se obtienen con `npx supabase status` una vez levantado
+   el stack (paso 3); `SUPABASE_SERVICE_ROLE_KEY` solo la usa el seed.
 
 3. **Base de datos local** (la primera corrida descarga imágenes de Docker):
 
@@ -49,7 +57,17 @@ las funcionalidades de negocio llegan en las fases F1–F8 del
    npx prisma migrate dev      # solo si hay migraciones pendientes
    ```
 
-5. **App**:
+5. **Semilla** (idempotente; se puede re-ejecutar): crea los 5 usuarios demo
+   de Supabase Auth + `app_user` (uno por rol, contraseña `Demo1234!`) y la
+   oferta académica `2026-I` (3 facultades, 6 escuelas, 2 planes, 30 cursos
+   con prerrequisitos, ciclo abierto con importe S/ 350, 20 secciones con
+   horarios):
+
+   ```bash
+   npm run db:seed
+   ```
+
+6. **App**:
 
    ```bash
    npm run dev
@@ -57,11 +75,14 @@ las funcionalidades de negocio llegan en las fases F1–F8 del
 
    Abrir [http://localhost:3000](http://localhost:3000).
 
-**Verificación esperada (login demo):** `/login` lista los 5 roles del sistema
-(Estudiante, Registraduría, Académico, Tesorería, Administrador). Al elegir uno,
-la página principal muestra la sesión activa con su rol; cualquier ruta no
-pública sin sesión redirige a `/login`. El botón "Cerrar sesión" vuelve al
-estado inicial. La autenticación real (Supabase Auth) llega en F1.
+**Verificación esperada (login real):** en `/login` entrá con cualquier usuario
+demo (`admin@demo`, `academico@demo`, `registros@demo`, `tesoreria@demo`,
+`estudiante@demo`; contraseña `Demo1234!`). Cada rol cae en su área
+(`/admin`, `/academico`, `/registros`, `/tesoreria`, `/estudiante`) y un rol
+incorrecto es redirigido a la suya; sin sesión, toda ruta no pública manda a
+`/login`. Con `academico@demo` se puede recorrer la oferta `2026-I` sembrada:
+facultades, escuelas, planes, cursos con prerrequisitos, ciclos y secciones
+con horarios.
 
 ## Scripts
 
@@ -72,30 +93,33 @@ estado inicial. La autenticación real (Supabase Auth) llega en F1.
 | `npm run start` | Servidor de producción |
 | `npm test` | Suite de Vitest (una pasada) |
 | `npm run test:watch` | Vitest en modo watch |
+| `npm run db:seed` | Semilla idempotente: 5 usuarios demo + oferta `2026-I` |
 | `npm run lint` | ESLint |
 | `npx prisma studio` | Explorar la base desde la UI de Prisma |
 
-## Cómo revisar la Fase 0
+## Cómo revisar la Fase 2
 
-Rama: `feat/f0-preparacion`. Orden sugerido, de mayor a menor riesgo:
+Rama: `feat/f2-oferta-academica`. Orden sugerido, de mayor a menor riesgo:
 
-1. **Modelo de datos** — comparar `prisma/schema.prisma` contra el diseño en
-   `docs/planificacion/02-modelo-datos.md`: 13 tablas, 5 enums, unicidades
-   (`student_id + term_id`, `payment_code`, `auth_user_id`).
-2. **Guard de sesión** — `proxy.ts` (en Next 16 el middleware se llama *proxy*):
-   rutas no públicas sin cookie `demo_role` → redirección a `/login`.
-3. **Stub de sesión** — `app/lib/session.ts` (`getSessionUser()`, DAL con
-   `'server-only'`) y las actions en `app/actions/session.ts`.
-4. **Login demo** — `app/login/page.tsx` (selector de roles).
-5. **Tests y checks** — `npm test`, `npm run lint`, `npx tsc --noEmit`.
+1. **Lib de validación** — `app/lib/academico.ts` +
+   `app/lib/__tests__/academico.test.ts` (16 casos): solapamientos de horario
+   (misma aritmética que RN-07), fechas estrictas (rechaza `2026-02-30`) y
+   detección de ciclos de prerrequisitos.
+2. **Server actions por CRUD** — cada action re-guarda con
+   `requireRole(UserRole.ACADEMIC)`; unicidad de códigos con autoexclusión en
+   update; borrados bloqueados con conteo de dependencias (mensaje en
+   español); ids BigInt solo cruzan la frontera server/client como string.
+3. **Transacciones** — cursos (curso + set de prerrequisitos) y secciones
+   (sección + horarios) persisten en un solo `prisma.$transaction`.
+4. **Semilla** — `scripts/seed-academic.sql` (upserts por código; secciones del
+   ciclo sembrado recreadas con DELETE scopeado, FK RESTRICT protege matrículas
+   futuras) invocada desde `scripts/seed.mjs`; verificada con dos corridas y
+   conteos idénticos.
+5. **Checks** — `npm test` (30/30), `npx tsc --noEmit`, `npm run build`.
 
-Fuera de alcance en F0 (llegan en F1+): autenticación real, UI de oferta
-académica, matrícula, pagos y webhook.
-
-Hallazgos ya conocidos y aceptados para esta fase (se corrigen en F1 al
-reemplazar el stub por auth real): validar el rol con `Object.hasOwn` en
-`app/lib/session.ts` y validar el *valor* de la cookie en `proxy.ts`, no solo
-su presencia.
+Las guías de revisión de F0 y F1 quedaron en sus PRs mergeados (#2 y #3) y en
+`odd/tasks/`. Fuera de alcance en F2 (llegan en F4+): consulta pública de la
+oferta, matrícula con reglas de negocio y pagos.
 
 ## Estructura del repo
 
@@ -104,13 +128,14 @@ su presencia.
 | `app/` | App Router (páginas, actions, librería de sesión, tests) |
 | `prisma/` | Schema, migraciones y config (`prisma7.config.ts`) |
 | `supabase/` | Config del stack local de Supabase |
+| `scripts/` | Semilla de usuarios demo y oferta académica (`seed.mjs`, `seed-academic.sql`) |
 | `docs/planificacion/` | Análisis, modelo de datos, arquitectura y fases |
 | `odd/tasks/` | Documento de tracking de la fase en curso |
 | `proxy.ts` | Guard de rutas (proxy de Next 16) |
 
 ## Próximos pasos
 
-- **F1 — Autenticación y usuarios**: Supabase Auth real, `@supabase/ssr`,
-  guardas por rol y seed de usuarios demo.
+- **F3 — Estudiantes**: CRUD de registraduría (datos personales, escuela,
+  plan, estado) y vínculo con el usuario de auth.
 - El roadmap completo con entregables por fase está en
   `docs/planificacion/04-plan-implementacion.md`.

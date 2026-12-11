@@ -1,15 +1,24 @@
-// Seed de usuarios demo para Supabase Auth + app_user (F1, S2/S6/S8).
+// Seed de usuarios demo para Supabase Auth + app_user (F1, S2/S6/S8) y de la
+// oferta académica (F2/T7, S3).
 //
 // Uso: npm run db:seed
 // Requiere en .env:
 //   NEXT_PUBLIC_SUPABASE_URL  (local: http://127.0.0.1:54321)
 //   SUPABASE_SERVICE_ROLE_KEY (clave secreta de `supabase status`)
+//   DIRECT_DATABASE_URL       (para prisma db execute, vía prisma7.config.ts)
 //
 // Idempotente: puede re-ejecutarse. Si el usuario auth ya existe, se le
 // restaura la contraseña demo y se re-confirma el correo; la fila app_user
 // se sincroniza (upsert por email) con authUserId y el rol correspondiente.
+// La oferta académica se aplica después con `prisma db execute` sobre
+// scripts/seed-academic.sql (upserts por código; secciones y horarios del ciclo
+// 2026-I se recrean).
 
 import 'dotenv/config'
+
+import { spawnSync } from 'node:child_process'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { createClient } from '@supabase/supabase-js'
 
@@ -37,6 +46,36 @@ const DEMO_USERS = [
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 })
+
+// El cliente Prisma generado es TypeScript (app/generated/prisma) y no se puede
+// importar desde .mjs: la oferta académica va como SQL plano por el CLI.
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
+const PROJECT_ROOT = dirname(SCRIPT_DIR)
+const ACADEMIC_SEED_FILE = join(SCRIPT_DIR, 'seed-academic.sql')
+const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx'
+
+function seedAcademicOffer() {
+  console.log('\n→ Oferta académica (scripts/seed-academic.sql)…')
+  const result = spawnSync(
+    NPX,
+    ['prisma', 'db', 'execute', '--file', ACADEMIC_SEED_FILE],
+    { cwd: PROJECT_ROOT, stdio: 'inherit', env: process.env },
+  )
+  if (result.error !== undefined) {
+    throw new Error(
+      `No se pudo ejecutar \`prisma db execute\`: ${result.error.message}`,
+    )
+  }
+  if (result.status !== 0) {
+    throw new Error(
+      `\`prisma db execute\` falló (exit ${String(result.status ?? result.signal)}).`,
+    )
+  }
+  console.log(
+    '  · oferta lista: 3 facultades, 6 escuelas, 2 planes, 30 cursos, ' +
+      'ciclo 2026-I abierto (S/ 350), 20 secciones con 26 bloques horarios.',
+  )
+}
 
 async function listAuthUsers() {
   const users = []
@@ -94,7 +133,11 @@ async function seed() {
     console.log(`  · app_user listo: ${email} → ${role}`)
   }
 
-  console.log('\nSeed completo: 5 usuarios demo (contraseña Demo1234!).')
+  console.log('\nSeed de usuarios completo: 5 usuarios demo (contraseña Demo1234!).')
+
+  seedAcademicOffer()
+
+  console.log('\nSeed completo: usuarios demo + oferta académica 2026-I.')
 }
 
 seed().catch((error) => {
