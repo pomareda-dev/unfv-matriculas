@@ -10,6 +10,7 @@ import {
   EnrollmentStatus,
   PaymentStatus,
 } from '@/app/generated/prisma/enums'
+import { summarizeSchedule } from '@/app/academico/secciones/section-format'
 import { prisma } from '@/app/lib/db'
 import { getConfirmedEnrollmentForStudent } from '@/app/lib/ficha'
 import {
@@ -152,6 +153,10 @@ describe('getConfirmedEnrollmentForStudent — ficha del dueño (S6)', () => {
     expect(ficha.items[0].section.course.code).toBe('MAT101')
     expect(ficha.items[0].section.course.name).toBe('Matemática I')
     expect(ficha.items[0].section.scheduleSlots).toHaveLength(2)
+    // R3-002: el string de horarios que renderiza la ficha (S6), ordenado.
+    expect(summarizeSchedule(ficha.items[0].section.scheduleSlots)).toBe(
+      'Lun 08:00–10:00 · Mié 08:00–10:00',
+    )
   })
 
   it('surfaces only the VALIDATED payment of the enrollment', async () => {

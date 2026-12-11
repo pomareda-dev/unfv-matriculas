@@ -195,6 +195,28 @@ describe('buildEnrollmentTimeline — cierre por estado actual (S4)', () => {
     expect(last.detail.length).toBeGreaterThan(0)
   })
 
+  it('tells the student to present the active payment code when one is pending (R3-001)', () => {
+    const events = buildEnrollmentTimeline(
+      enrollment({
+        status: EnrollmentStatus.PENDING_PAYMENT,
+        payments: [payment({ id: BigInt(1), status: PaymentStatus.PENDING })],
+      }),
+    )
+    const last = events[events.length - 1]
+
+    expect(last.detail).toContain('banco demo')
+  })
+
+  it('tells the student to generate the code in Matrícula when none is pending (R3-001)', () => {
+    const events = buildEnrollmentTimeline(
+      enrollment({ status: EnrollmentStatus.PENDING_PAYMENT, payments: [] }),
+    )
+    const last = events[events.length - 1]
+
+    expect(last.detail).toContain('Matrícula')
+    expect(last.detail).not.toContain('banco demo')
+  })
+
   it('places the closing event after the payment attempts', () => {
     const events = buildEnrollmentTimeline(
       enrollment({

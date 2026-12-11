@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { Prisma } from '@/app/generated/prisma/client'
 import { EnrollmentStatus, PaymentStatus } from '@/app/generated/prisma/enums'
 
 import { prisma } from './db'
@@ -14,6 +15,13 @@ import { prisma } from './db'
  * persiste ni se cachea nada, los datos salen de la matrícula existente.
  */
 
+/** Orden determinista de los horarios de la ficha (R3-002): día, hora, id. */
+const SCHEDULE_SLOT_ORDER: Prisma.ScheduleSlotOrderByWithRelationInput[] = [
+  { weekday: 'asc' },
+  { startTime: 'asc' },
+  { id: 'asc' },
+]
+
 /** Include de la ficha: estudiante con su escuela, ciclo, ítems y pago validado. */
 const fichaInclude = {
   student: { include: { school: true } },
@@ -24,7 +32,8 @@ const fichaInclude = {
       section: {
         include: {
           course: true,
-          scheduleSlots: true,
+          // R3-002: orden determinista (día, hora, id) para la ficha.
+          scheduleSlots: { orderBy: SCHEDULE_SLOT_ORDER },
         },
       },
     },
@@ -35,7 +44,7 @@ const fichaInclude = {
     orderBy: { id: 'asc' },
     take: 1,
   },
-} as const
+} satisfies Prisma.EnrollmentInclude
 
 /**
  * Ciclo por defecto de la ficha sin `?matricula=`: la última matrícula

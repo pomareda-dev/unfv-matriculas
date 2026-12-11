@@ -45,6 +45,16 @@ const CLOSING_EVENTS: Record<EnrollmentStatus, { title: string; detail: string }
   },
 }
 
+/**
+ * Cierre alternativo para `PENDING_PAYMENT` sin intento activo (R3-001):
+ * el código se genera en la sección Matrícula; decir "presentalo en el
+ * banco demo" sin código emitido contradecía al fallback del dashboard.
+ */
+const PENDING_PAYMENT_WITHOUT_CODE = {
+  title: 'Pendiente de pago',
+  detail: 'La matrícula espera el pago del ciclo: generá tu código de pago en la sección Matrícula.',
+}
+
 /** Intento de pago, en el shape serializable que consume el builder. */
 export type TimelinePaymentInput = {
   id: bigint | number | string
@@ -115,7 +125,11 @@ export function buildEnrollmentTimeline(
     return left < right ? -1 : left > right ? 1 : 0
   })
 
-  const closing = CLOSING_EVENTS[enrollment.status]
+  const closing =
+    enrollment.status === EnrollmentStatus.PENDING_PAYMENT &&
+    !payments.some((payment) => payment.status === PaymentStatus.PENDING)
+      ? PENDING_PAYMENT_WITHOUT_CODE
+      : CLOSING_EVENTS[enrollment.status]
 
   return [
     {
