@@ -3,13 +3,14 @@
 Aplicación Next.js para gestionar la matrícula universitaria: oferta académica,
 estudiantes, matrícula con reglas de negocio y pagos. Estado actual:
 **F0 (base técnica), F1 (autenticación + usuarios por rol), F2 (oferta
-académica, RF-04) y F3 (estudiantes, RF-02/03) completadas y mergeadas en
-`main`**; **F4 (consulta de oferta, RF-05) completada en la rama
-`feat/f4-consulta-oferta`**: `/estudiante/oferta` con filtro por escuela y
-ciclo (vacantes libres y horarios) y vista pública de la oferta del ciclo
-activo en `/`, con la regla de vacante ocupada (toda matrícula no rechazada
-ocupa) testeada y verificada contra la BD local. El resto llega
-en las fases F5–F8 del
+académica, RF-04), F3 (estudiantes, RF-02/03) y F4 (consulta de oferta,
+RF-05) completadas y mergeadas en `main`**; **F5 (matrícula con
+validaciones, RF-06/07) completada en la rama `feat/f5-matricula`**:
+selección de secciones con registro en una sola transacción (`FOR UPDATE`
+por sección, RN-03..RN-08) desde la cuenta del estudiante y en la matrícula
+presencial de Registraduría, con tests de integración contra una base
+dedicada (incluido el test concurrente de la última vacante). El resto llega
+en las fases F6–F8 del
 [plan de implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
@@ -96,8 +97,9 @@ con horarios.
 | `npm run dev` | Servidor de desarrollo (Turbopack) |
 | `npm run build` | Build de producción |
 | `npm run start` | Servidor de producción |
-| `npm test` | Suite de Vitest (una pasada) |
+| `npm test` | Suite de Vitest (una pasada, sin BD) |
 | `npm run test:watch` | Vitest en modo watch |
+| `npm run test:integration` | Tests de integración: prepara la base dedicada `unfv_matriculas_test` (derivada de `DIRECT_DATABASE_URL` o de `TEST_DATABASE_URL` explícita), aplica migraciones y corre Vitest contra Postgres real |
 | `npm run db:seed` | Semilla idempotente: 5 usuarios demo + oferta `2026-I` |
 | `npm run db:init` | Bootstrap local: `supabase start` + migraciones + semilla |
 | `npm run db:migrate` | Aplica migraciones pendientes de Prisma (`migrate deploy`) |
@@ -202,6 +204,52 @@ Fuera de alcance en F4 (llegan en F5+): selección de secciones y matrícula
 con validaciones, pagos y ficha. Sin migración nueva: las vacantes se
 computan, no se almacenan.
 
+## Cómo revisar la Fase 5
+
+Rama: `feat/f5-matricula`. Orden sugerido, de mayor a menor riesgo:
+
+1. **Servicio transaccional** — `app/lib/matricula-service.ts`:
+   `registerEnrollment` valida RN-03 (periodo `OPEN` y fechas), RN-04
+   (estudiante habilitado), unicidad (una matrícula por ciclo, un curso una
+   sección), RN-07 (cruces dentro de la selección), RN-05 (prerrequisitos en
+   matrículas `CONFIRMED` de ciclos anteriores, proxy documentado) y RN-06
+   (recuento de ocupación bajo `SELECT ... FOR UPDATE` por sección, en
+   orden ascendente de id) antes de insertar la matrícula `PENDING_PAYMENT`
+   con importe copiado del ciclo (RN-08). El chequeo de existencia corre
+   DESPUÉS del lock: en la carrera del doble envío, el perdedor ve la
+   matrícula del ganador y rechaza con el mensaje correcto; el constraint
+   unique(student_id, term_id) queda de backstop mapeado por nombre.
+2. **Reglas puras** — `app/lib/matricula.ts` +
+   `app/lib/__tests__/matricula.test.ts` (26 casos unitarios, sin BD).
+3. **Tests de integración** — `npm run test:integration`
+   (`test/integration/`): base dedicada `unfv_matriculas_test` sobre el
+   Postgres local; cada RN-03..RN-08 con su caso de rechazo y su aceptación,
+   y `matricula-concurrency.test.ts` con la carrera real por la última
+   vacante (10 paralelos por 3 vacantes: exactamente 3 ganan) y el doble
+   envío del mismo estudiante (queda una matrícula). Sin `TEST_DATABASE_URL`
+   en `.env` se deriva de `DIRECT_DATABASE_URL`; nunca toca la base de
+   desarrollo.
+4. **Flujo del estudiante (RF-06)** — `/estudiante/oferta` marca secciones
+   (checkboxes solo para estudiantes; la vista pública no cambia) →
+   `/estudiante/matricula` resumen + confirmación vía server action; la
+   matrícula existente del ciclo bloquea una nueva y muestra su detalle
+   (decisión del usuario). Cada rechazo muestra el mensaje de la regla
+   incumplida en el formulario.
+5. **Matrícula presencial (RF-07)** — `/registros/matricula`: búsqueda por
+   código, oferta de la escuela del estudiante (mismo `TermOffer`
+   seleccionable) y confirmación que llama al MISMO `registerEnrollment`
+   (mismo flujo, otro actor).
+6. **Verificación independiente** — el verificador externo auditó locks,
+   semántica de ocupación, razas y serialización (veredicto PASS); su única
+   observación (mapeo de violaciones unique demasiado ancho) se corrigió
+   en `fix(matricula)` (commit `c483788`).
+7. **Checks** — `npm test` (94/94), `npm run test:integration` (27/27),
+   `npx tsc --noEmit`, `npm run build`.
+
+Fuera de alcance en F5 (llegan en F6+): código de pago, webhook del banco
+demo y transiciones a `CONFIRMED`. Sin migración nueva: los modelos de
+matrícula ya existían desde F0.
+
 ## Estructura del repo
 
 | Ruta | Contenido |
@@ -216,7 +264,7 @@ computan, no se almacenan.
 
 ## Próximos pasos
 
-- **F5 — Matrícula con validaciones**: selección de secciones + registro en
-  transacción única (RN-03..RN-08) y matrícula presencial por Registraduría.
+- **F6 — Pagos y banco demo**: `payment` + código de pago, `/banco-demo`,
+  webhook HMAC y supervisión de tesorería.
 - El roadmap completo con entregables por fase está en
   `docs/planificacion/04-plan-implementacion.md`.

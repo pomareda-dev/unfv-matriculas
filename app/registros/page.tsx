@@ -2,13 +2,20 @@ import Link from 'next/link'
 
 import { UpcomingCard } from '@/app/components/area-shell'
 
-// F3 dashboard: entry points for the REGISTRAR student CRUD (RF-02/RF-03).
+// F3/F5 dashboard: entry points for the REGISTRAR student CRUD
+// (RF-02/RF-03) and the presencial enrollment (RF-07).
 const REGISTRY_SECTIONS: { href: string; title: string; description: string }[] = [
   {
     href: '/registros/estudiantes',
     title: 'Estudiantes',
     description:
       'Alta, modificación y baja lógica de estudiantes con su escuela y usuario de acceso.',
+  },
+  {
+    href: '/registros/matricula',
+    title: 'Matrícula presencial',
+    description:
+      'Matriculá a nombre de un estudiante buscado por código, con las mismas validaciones del flujo del estudiante.',
   },
 ]
 
@@ -37,7 +44,7 @@ export default function RegistrosPage() {
 
       <UpcomingCard
         phase="En construcción — próximas fases"
-        features={['Matrícula presencial a nombre de un estudiante (F5)']}
+        features={['Confirmación de pagos y banco demo (F6)']}
       />
     </div>
   )

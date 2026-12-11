@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "node scripts/test-db.mjs",
     "db:init": "supabase start && prisma migrate deploy && npm run db:seed",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node scripts/seed.mjs",

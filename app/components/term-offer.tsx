@@ -8,8 +8,17 @@ import {
  * Shared offer rendering (RF-05): sections grouped by school with
  * schedules and free slots. Used by /estudiante/oferta and the public
  * landing `/`, so both views show the exact same catalog.
+ *
+ * `selectable` (F5): renders one checkbox per section (name="secciones")
+ * for the enrollment flow; the public landing omits it.
  */
-export function TermOffer({ sections }: { sections: OfferSectionView[] }) {
+export function TermOffer({
+  sections,
+  selectable = false,
+}: {
+  sections: OfferSectionView[]
+  selectable?: boolean
+}) {
   if (sections.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">
@@ -38,6 +47,7 @@ export function TermOffer({ sections }: { sections: OfferSectionView[] }) {
           <table className="w-full text-sm">
             <thead className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
               <tr>
+                {selectable && <th className="px-4 py-2 font-semibold">Elegir</th>}
                 <th className="px-4 py-2 font-semibold">Curso</th>
                 <th className="px-4 py-2 font-semibold">Sección</th>
                 <th className="px-4 py-2 font-semibold">Docente</th>
@@ -49,6 +59,22 @@ export function TermOffer({ sections }: { sections: OfferSectionView[] }) {
             <tbody className="divide-y divide-gray-100">
               {group.sections.map((section) => (
                 <tr key={section.id} className="hover:bg-gray-50">
+                  {selectable && (
+                    <td className="px-4 py-3">
+                      <input
+                        type="checkbox"
+                        name="secciones"
+                        value={section.id}
+                        disabled={section.freeSlots === 0}
+                        title={
+                          section.freeSlots === 0
+                            ? 'Sin vacantes libres'
+                            : undefined
+                        }
+                        className="size-4 accent-blue-600"
+                      />
+                    </td>
+                  )}
                   <td className="px-4 py-3 text-gray-700">
                     <span className="font-medium text-gray-900">
                       {section.courseCode}
