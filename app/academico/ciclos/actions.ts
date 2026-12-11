@@ -51,7 +51,7 @@ export async function createTerm(
   const status = parseStatus(formData.get('status'))
 
   if (code === '') {
-    return { error: 'Ingresá un código de ciclo.' }
+    return { error: 'Ingresa un código de ciclo.' }
   }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede superar los ${CODE_MAX_LENGTH} caracteres.` }
@@ -66,7 +66,7 @@ export async function createTerm(
     return { error: FEE_ERROR }
   }
   if (status === null) {
-    return { error: 'Elegí un estado válido.' }
+    return { error: 'Elige un estado válido.' }
   }
 
   const existing = await prisma.academicTerm.findUnique({ where: { code } })
@@ -108,7 +108,7 @@ export async function updateTerm(
     return { error: 'Ciclo inválido.' }
   }
   if (code === '') {
-    return { error: 'Ingresá un código de ciclo.' }
+    return { error: 'Ingresa un código de ciclo.' }
   }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede superar los ${CODE_MAX_LENGTH} caracteres.` }
@@ -123,7 +123,7 @@ export async function updateTerm(
     return { error: FEE_ERROR }
   }
   if (status === null) {
-    return { error: 'Elegí un estado válido.' }
+    return { error: 'Elige un estado válido.' }
   }
 
   const existing = await prisma.academicTerm.findUnique({ where: { id: BigInt(id) } })

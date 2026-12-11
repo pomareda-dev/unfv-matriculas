@@ -2,11 +2,14 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+
 import { deleteCourse, type CourseActionState } from '../actions'
 
 /**
- * Destructive action kept apart from the edit form: it always asks for
- * confirmation, and the action explains the dependencies that block it (S5).
+ * Acción destructiva separada del formulario de edición: siempre pide
+ * confirmación y la acción explica las dependencias que la bloquean (S5).
  */
 export function DeleteCourseForm({ id, code }: { id: number; code: string }) {
   const [state, formAction, pending] = useActionState<CourseActionState, FormData>(
@@ -17,7 +20,7 @@ export function DeleteCourseForm({ id, code }: { id: number; code: string }) {
   return (
     <form
       action={formAction}
-      className="mt-6 flex flex-col gap-3 border-t border-gray-200 pt-4"
+      className="flex flex-col gap-4"
       onSubmit={(event) => {
         if (!window.confirm('¿Eliminar este curso? Esta acción no se puede deshacer.')) {
           event.preventDefault()
@@ -26,27 +29,25 @@ export function DeleteCourseForm({ id, code }: { id: number; code: string }) {
     >
       <input type="hidden" name="id" value={id} />
 
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-gray-700">Eliminar curso</p>
-        <p className="text-sm text-gray-500">
-          Solo es posible si el curso no tiene secciones, no tiene prerrequisitos
-          propios y ningún otro curso lo usa como prerrequisito.
-        </p>
-      </div>
+      <p className="type-body text-muted-foreground">
+        Solo es posible si el curso no tiene secciones, no tiene prerrequisitos
+        propios y ningún otro curso lo usa como prerrequisito.
+      </p>
 
       {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
       )}
 
-      <button
+      <Button
         type="submit"
+        variant="destructive"
         disabled={pending}
-        className="self-start rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+        className="self-start"
       >
         {pending ? 'Eliminando…' : `Eliminar ${code}`}
-      </button>
+      </Button>
     </form>
   )
 }

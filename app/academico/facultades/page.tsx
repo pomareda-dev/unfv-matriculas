@@ -3,6 +3,16 @@ import Link from 'next/link'
 import { UserRole } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
 import { requireRole } from '@/app/lib/require-role'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,61 +24,79 @@ export default async function FacultadesPage() {
     include: { _count: { select: { schools: true } } },
   })
 
+  const countLabel = `${faculties.length} ${
+    faculties.length === 1 ? 'facultad registrada' : 'facultades registradas'
+  }`
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-bold text-gray-900">Facultades</h1>
-        <Link
-          href="/academico/facultades/nuevo"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="type-display-2">Facultades</h1>
+          <p className="type-caption text-muted-foreground">{countLabel}</p>
+        </div>
+        <Button
+          nativeButton={false}
+          render={<Link href="/academico/facultades/nuevo" />}
         >
           Nueva facultad
-        </Link>
-      </div>
+        </Button>
+      </header>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="border-b border-gray-200 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
-            <tr>
-              <th className="px-4 py-3 font-semibold">Código</th>
-              <th className="px-4 py-3 font-semibold">Nombre</th>
-              <th className="px-4 py-3 font-semibold">Escuelas</th>
-              <th className="px-4 py-3 font-semibold">Acciones</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {faculties.map((faculty) => (
-              <tr key={faculty.id.toString()} className="hover:bg-gray-50">
-                <td className="px-4 py-3 font-medium text-gray-900">{faculty.code}</td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/academico/facultades/${faculty.id}`}
-                    className="font-medium text-blue-600 hover:underline"
-                  >
-                    {faculty.name}
-                  </Link>
-                </td>
-                <td className="px-4 py-3 text-gray-700">{faculty._count.schools}</td>
-                <td className="px-4 py-3">
-                  <Link
-                    href={`/academico/facultades/${faculty.id}`}
-                    className="text-blue-600 hover:underline"
-                  >
-                    Editar
-                  </Link>
-                </td>
-              </tr>
-            ))}
-            {faculties.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-gray-500">
-                  Todavía no hay facultades registradas.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {faculties.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-8 text-center">
+          <p className="type-body text-muted-foreground">
+            Todavía no hay facultades registradas.
+          </p>
+          <Button
+            nativeButton={false}
+            render={<Link href="/academico/facultades/nuevo" />}
+          >
+            Nueva facultad
+          </Button>
+        </div>
+      ) : (
+        <section className="overflow-hidden rounded-xl border border-border bg-card">
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-4 py-3">
+            <h2 className="type-label">Facultades registradas</h2>
+            <Badge variant="secondary" className="font-mono">
+              {faculties.length}
+            </Badge>
+          </header>
+          <Table className="text-sm">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Código</TableHead>
+                <TableHead>Nombre</TableHead>
+                <TableHead>Escuelas</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {faculties.map((faculty) => (
+                <TableRow key={faculty.id.toString()}>
+                  <TableCell className="font-medium">{faculty.code}</TableCell>
+                  <TableCell>{faculty.name}</TableCell>
+                  <TableCell>{faculty._count.schools}</TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      nativeButton={false}
+                      aria-label={`Editar ${faculty.name}`}
+                      render={
+                        <Link href={`/academico/facultades/${faculty.id}`} />
+                      }
+                    >
+                      Editar
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </section>
+      )}
     </div>
   )
 }

@@ -38,57 +38,81 @@ export default async function SeccionDetallePage({
   }))
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/secciones" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver
-      </Link>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/secciones"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a secciones
+        </Link>
+        <h1 className="type-display-3">Sección {section.code}</h1>
+        <p className="type-caption text-muted-foreground">
+          {section.course.code} — {section.course.name} · ciclo{' '}
+          {section.term.code} · {section.totalSlots}{' '}
+          {section.totalSlots === 1 ? 'vacante' : 'vacantes'}
+        </p>
+      </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">
-          {section.course.code} — {section.course.name} (sección {section.code})
-        </h1>
-        <dl className="mt-4 flex flex-col gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Curso:</dt>
-            <dd className="text-gray-900">
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos de la sección</h2>
+        </header>
+        <dl className="grid gap-x-6 gap-y-2 px-4 py-4 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Curso</dt>
+            <dd className="text-muted-foreground">
               {section.course.code} — {section.course.name}
             </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Ciclo:</dt>
-            <dd className="text-gray-900">{section.term.code}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Ciclo</dt>
+            <dd className="text-muted-foreground">{section.term.code}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Docente:</dt>
-            <dd className="text-gray-900">{section.teacher}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Docente</dt>
+            <dd className="text-muted-foreground">{section.teacher}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Vacantes:</dt>
-            <dd className="text-gray-900">{section.totalSlots}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Vacantes</dt>
+            <dd className="text-muted-foreground">{section.totalSlots}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Horarios:</dt>
-            <dd className="text-gray-900">{summarizeSchedule(section.scheduleSlots)}</dd>
+          <div className="flex flex-wrap gap-x-2 sm:col-span-2">
+            <dt className="font-bold">Horarios</dt>
+            <dd className="text-muted-foreground">
+              {summarizeSchedule(section.scheduleSlots)}
+            </dd>
           </div>
         </dl>
+      </section>
 
-        <SectionEditForm
-          id={sectionId}
-          courseOptions={courseOptions}
-          termOptions={termOptions}
-          courseId={section.courseId.toString()}
-          termId={section.termId.toString()}
-          code={section.code}
-          teacher={section.teacher}
-          totalSlots={section.totalSlots}
-          initialRows={initialRows}
-        />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Editar sección</h2>
+        </header>
+        <div className="px-4 py-4">
+          <SectionEditForm
+            id={sectionId}
+            courseOptions={courseOptions}
+            termOptions={termOptions}
+            courseId={section.courseId.toString()}
+            termId={section.termId.toString()}
+            code={section.code}
+            teacher={section.teacher}
+            totalSlots={section.totalSlots}
+            initialRows={initialRows}
+          />
+        </div>
+      </section>
 
-      <div className="rounded-xl border border-red-200 bg-white p-6">
-        <h2 className="text-base font-bold text-gray-900">Eliminar sección</h2>
-        <DeleteSectionForm id={sectionId} />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Eliminar sección</h2>
+        </header>
+        <div className="px-4 py-4">
+          <DeleteSectionForm id={sectionId} />
+        </div>
+      </section>
     </div>
   )
 }

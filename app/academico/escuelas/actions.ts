@@ -32,11 +32,11 @@ function parseSchoolForm(formData: FormData): ParsedSchool {
   const facultyId = parsePositiveInt(formData.get('facultyId'))
 
   if (facultyId === null) return { error: 'Selecciona una facultad.' }
-  if (code === '') return { error: 'Ingresá el código de la escuela.' }
+  if (code === '') return { error: 'Ingresa el código de la escuela.' }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede tener más de ${CODE_MAX_LENGTH} caracteres.` }
   }
-  if (name === '') return { error: 'Ingresá el nombre de la escuela.' }
+  if (name === '') return { error: 'Ingresa el nombre de la escuela.' }
   if (name.length > NAME_MAX_LENGTH) {
     return { error: `El nombre no puede tener más de ${NAME_MAX_LENGTH} caracteres.` }
   }

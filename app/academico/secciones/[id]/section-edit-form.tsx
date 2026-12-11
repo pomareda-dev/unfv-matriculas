@@ -2,6 +2,10 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { FieldGroup } from '@/components/ui/field'
+
 import { updateSection, type SectionActionState } from '../actions'
 import type { SectionOption } from '../section-format'
 import { SectionFields } from '../section-fields'
@@ -34,36 +38,31 @@ export function SectionEditForm({
   )
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
+    <form action={formAction}>
       <input type="hidden" name="id" value={id} />
 
-      <SectionFields
-        courseOptions={courseOptions}
-        termOptions={termOptions}
-        defaultCourseId={courseId}
-        defaultTermId={termId}
-        defaultCode={code}
-        defaultTeacher={teacher}
-        defaultTotalSlots={totalSlots}
-        initialRows={initialRows}
-      />
+      <FieldGroup>
+        <SectionFields
+          courseOptions={courseOptions}
+          termOptions={termOptions}
+          defaultCourseId={courseId}
+          defaultTermId={termId}
+          defaultCode={code}
+          defaultTeacher={teacher}
+          defaultTotalSlots={totalSlots}
+          initialRows={initialRows}
+        />
 
-      {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-      {state === null && pending && (
-        <p className="text-sm text-gray-500">Guardando…</p>
-      )}
+        {state?.error !== undefined && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Guardando…' : 'Guardar cambios'}
-      </button>
+        <Button type="submit" disabled={pending} className="self-start">
+          {pending ? 'Guardando…' : 'Guardar cambios'}
+        </Button>
+      </FieldGroup>
     </form>
   )
 }

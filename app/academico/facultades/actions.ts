@@ -36,13 +36,13 @@ export async function createFaculty(
   const name = String(formData.get('name') ?? '').trim()
 
   if (code === '') {
-    return { error: 'Ingresá el código de la facultad.' }
+    return { error: 'Ingresa el código de la facultad.' }
   }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede superar los ${CODE_MAX_LENGTH} caracteres.` }
   }
   if (name === '') {
-    return { error: 'Ingresá el nombre de la facultad.' }
+    return { error: 'Ingresa el nombre de la facultad.' }
   }
   if (name.length > NAME_MAX_LENGTH) {
     return { error: `El nombre no puede superar los ${NAME_MAX_LENGTH} caracteres.` }
@@ -77,13 +77,13 @@ export async function updateFaculty(
     return { error: 'Facultad inválida.' }
   }
   if (code === '') {
-    return { error: 'Ingresá el código de la facultad.' }
+    return { error: 'Ingresa el código de la facultad.' }
   }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede superar los ${CODE_MAX_LENGTH} caracteres.` }
   }
   if (name === '') {
-    return { error: 'Ingresá el nombre de la facultad.' }
+    return { error: 'Ingresa el nombre de la facultad.' }
   }
   if (name.length > NAME_MAX_LENGTH) {
     return { error: `El nombre no puede superar los ${NAME_MAX_LENGTH} caracteres.` }

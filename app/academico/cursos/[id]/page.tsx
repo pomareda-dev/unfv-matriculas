@@ -33,60 +33,86 @@ export default async function CursoDetallePage({
   if (course === null) notFound()
 
   const options = await loadCourseFormOptions(courseId)
+  const prerequisiteCount = course.prerequisites.length
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/cursos" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a cursos
-      </Link>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/cursos"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a cursos
+        </Link>
+        <h1 className="type-display-3">{course.code}</h1>
+        <p className="type-caption text-muted-foreground">
+          {course.name} · {course.credits}{' '}
+          {course.credits === 1 ? 'crédito' : 'créditos'} · ciclo{' '}
+          {course.cycleLevel}
+        </p>
+      </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">{course.code}</h1>
-        <p className="mt-1 text-sm text-gray-500">{course.name}</p>
-
-        <dl className="mt-4 flex flex-col gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Plan de estudios:</dt>
-            <dd className="text-gray-900">
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos del curso</h2>
+        </header>
+        <dl className="grid gap-x-6 gap-y-2 px-4 py-4 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Plan de estudios</dt>
+            <dd className="text-muted-foreground">
               {course.curriculum.code} — {course.curriculum.name} (
               {course.curriculum.school.name})
             </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Créditos:</dt>
-            <dd className="text-gray-900">{course.credits}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Créditos</dt>
+            <dd className="text-muted-foreground">{course.credits}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Ciclo:</dt>
-            <dd className="text-gray-900">{course.cycleLevel}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Ciclo</dt>
+            <dd className="text-muted-foreground">{course.cycleLevel}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Prerrequisitos:</dt>
-            <dd className="text-gray-900">{course.prerequisites.length}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Prerrequisitos</dt>
+            <dd className="text-muted-foreground">{prerequisiteCount}</dd>
           </div>
         </dl>
+      </section>
 
-        <CourseForm
-          action={updateCourse}
-          plans={options.plans}
-          courseGroups={options.courseGroups}
-          initial={{
-            id: courseId,
-            curriculumId: Number(course.curriculumId),
-            code: course.code,
-            name: course.name,
-            credits: course.credits,
-            cycleLevel: course.cycleLevel,
-            prerequisiteIds: course.prerequisites.map((edge) =>
-              Number(edge.prerequisiteCourseId),
-            ),
-          }}
-          submitLabel="Guardar cambios"
-          pendingLabel="Guardando…"
-        />
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Editar curso</h2>
+        </header>
+        <div className="px-4 py-4">
+          <CourseForm
+            action={updateCourse}
+            plans={options.plans}
+            courseGroups={options.courseGroups}
+            initial={{
+              id: courseId,
+              curriculumId: Number(course.curriculumId),
+              code: course.code,
+              name: course.name,
+              credits: course.credits,
+              cycleLevel: course.cycleLevel,
+              prerequisiteIds: course.prerequisites.map((edge) =>
+                Number(edge.prerequisiteCourseId),
+              ),
+            }}
+            submitLabel="Guardar cambios"
+            pendingLabel="Guardando…"
+          />
+        </div>
+      </section>
 
-        <DeleteCourseForm id={courseId} code={course.code} />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Eliminar curso</h2>
+        </header>
+        <div className="px-4 py-4">
+          <DeleteCourseForm id={courseId} code={course.code} />
+        </div>
+      </section>
     </div>
   )
 }

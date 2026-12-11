@@ -79,13 +79,13 @@ async function parseSection(
     return { error: 'Selecciona un ciclo.' }
   }
   if (code === '') {
-    return { error: 'Ingresá un código de sección.' }
+    return { error: 'Ingresa un código de sección.' }
   }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede superar los ${CODE_MAX_LENGTH} caracteres.` }
   }
   if (teacher === '') {
-    return { error: 'Ingresá el nombre del docente.' }
+    return { error: 'Ingresa el nombre del docente.' }
   }
   if (teacher.length > TEACHER_MAX_LENGTH) {
     return {

@@ -1,14 +1,19 @@
 'use client'
 
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+
 import type { SectionOption } from './section-format'
 import { type ScheduleRow, ScheduleFields } from './schedule-fields'
 
-const FIELD_CLASS =
-  'rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500'
-
 /**
- * Shared section fields for the create and edit forms: course, term, code,
- * teacher, vacancies and the dynamic schedule rows.
+ * Campos compartidos por los formularios de alta y edición de sección:
+ * curso, ciclo, código, docente, vacantes y las filas de horario.
  */
 export function SectionFields({
   courseOptions,
@@ -32,75 +37,80 @@ export function SectionFields({
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Curso
-          <select
+        <Field>
+          <FieldLabel htmlFor="section-course">Curso</FieldLabel>
+          <NativeSelect
+            id="section-course"
             name="courseId"
             required
             defaultValue={defaultCourseId ?? ''}
-            className={`${FIELD_CLASS} bg-white`}
+            className="w-full"
           >
-            <option value="" disabled>
+            <NativeSelectOption value="" disabled>
               Selecciona un curso
-            </option>
+            </NativeSelectOption>
             {courseOptions.map((option) => (
-              <option key={option.id} value={option.id}>
+              <NativeSelectOption key={option.id} value={option.id}>
                 {option.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </Field>
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Ciclo
-          <select
+        <Field>
+          <FieldLabel htmlFor="section-term">Ciclo</FieldLabel>
+          <NativeSelect
+            id="section-term"
             name="termId"
             required
             defaultValue={defaultTermId ?? ''}
-            className={`${FIELD_CLASS} bg-white`}
+            className="w-full"
           >
-            <option value="" disabled>
+            <NativeSelectOption value="" disabled>
               Selecciona un ciclo
-            </option>
+            </NativeSelectOption>
             {termOptions.map((option) => (
-              <option key={option.id} value={option.id}>
+              <NativeSelectOption key={option.id} value={option.id}>
                 {option.label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </NativeSelect>
+        </Field>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Código de sección
-          <input
+        <Field>
+          <FieldLabel htmlFor="section-code">Código de sección</FieldLabel>
+          <Input
+            id="section-code"
             type="text"
             name="code"
             required
             maxLength={20}
             defaultValue={defaultCode}
             placeholder="A"
-            className={FIELD_CLASS}
           />
-        </label>
+          <FieldDescription>Máximo 20 caracteres.</FieldDescription>
+        </Field>
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Docente
-          <input
+        <Field>
+          <FieldLabel htmlFor="section-teacher">Docente</FieldLabel>
+          <Input
+            id="section-teacher"
             type="text"
             name="teacher"
             required
             maxLength={100}
             defaultValue={defaultTeacher}
             placeholder="Apellidos, Nombres"
-            className={FIELD_CLASS}
           />
-        </label>
+          <FieldDescription>Máximo 100 caracteres.</FieldDescription>
+        </Field>
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Vacantes
-          <input
+        <Field>
+          <FieldLabel htmlFor="section-slots">Vacantes</FieldLabel>
+          <Input
+            id="section-slots"
             type="number"
             name="totalSlots"
             required
@@ -109,9 +119,9 @@ export function SectionFields({
             step={1}
             defaultValue={defaultTotalSlots}
             placeholder="30"
-            className={FIELD_CLASS}
           />
-        </label>
+          <FieldDescription>Entre 1 y 500 vacantes.</FieldDescription>
+        </Field>
       </div>
 
       <ScheduleFields initialRows={initialRows} />
