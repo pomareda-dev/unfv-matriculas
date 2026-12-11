@@ -554,3 +554,48 @@ Usa el tema Horizon de SAP Fiori mediante UI5 Web Components: parámetros de tem
 - [Button Jerarquía de acciones, etiquetas y áreas interactivas.](https://design-systems.sainsburys.co.uk/components/button/)
 - [Acceso de socios Acceso al código base privado y rutas de implementación.](https://design-systems.sainsburys.co.uk/getting-started/for-third-party-partners/)
 - [Diseño Cuadrícula de diseño editorial; sus puntos de ruptura difieren de los tokens de tamaño.](https://design-systems.sainsburys.co.uk/foundations/layout/)
+
+---
+
+## Implementación en este proyecto (F8)
+
+Lo anterior es la referencia pública de Sainsbury's, tal cual se aportó. Esta sección
+documenta cómo se aplicó a este sistema (rama `feat/f8-despliegue-pulido`).
+
+**Dónde vive:** los tokens en `app/globals.css` (Tailwind 4 CSS-first sobre shadcn/ui
+base-lyra), los `cva` de componentes en `components/ui/`, y los briefs de superficie con
+sus contratos de dirección en `.impeccable/surfaces/`.
+
+**Mapeo de paleta a variables shadcn:** fondo blanco → `--background`; contenido
+`#262626` → `--foreground`; naranja `#F06C00` → `--primary` con texto oscuro
+`#262626` (nunca texto naranja pequeño sobre blanco); hover `#E55000` y pressed
+`#C15100` como tokens propios (`--primary-hover`/`--primary-pressed`); superficie clara
+`#FEF5F0` → `--accent` (selección y resúmenes); `#F2F2F2` → `--muted`/`--secondary`;
+`#D8D8D8` → `--border`/`--input`; azul `#135CA3` → `--ring` (foco); éxito `#246127`
+sobre `#E6F4ED` como tokens `--success`/`--success-surface`. El ciruela `#7F0442`
+queda reservado (`--brand-secondary`, acento decorativo moderado).
+
+**Radios y espaciado:** controles 2px (`--radius-sm/md/lg`), superficies de resumen
+12px (`--radius-xl/2xl/3xl`); la escala de espaciado pública (2/4/8/16/24/32/40/48)
+coincide con la de Tailwind por defecto.
+
+**Tipografía:** Arial en todo el sistema (sustituto declarado por la propia guía; sin
+webfonts externas), con utilidades `type-body`/`type-caption`/`type-label` y la escala
+display 1–6 con `clamp` y umbral tipográfico independiente de 720px.
+
+**Foco:** contorno sólido de 3px `#135CA3` con offset de 3px para acciones y campos
+(`app/globals.css`, regla global), visible sobre superficies naranjas y pálidas.
+
+**Objetivos táctiles:** acciones primarias de 48px de alto (recomendación de la guía);
+densidades menores (`sm`/`xs`) solo en acciones de fila de tablas.
+
+**Desviaciones derivadas (no definidas por la guía, documentadas aquí):**
+
+1. Rojo de error `--destructive: #B3261E` — la guía no publica color de error.
+2. Modo oscuro `.dark` derivado de la paleta monocromática; la guía es solo clara.
+3. Breakpoints de la tabla de tokens (576/768/992/1200) aplicados a las columnas,
+   siguiendo la elección explícita del estudio; la discrepancia con la guía editorial
+   (600/900) queda señalada, no combinada.
+4. Estados con superficies semánticas (pendiente sobre `--muted`, confirmado sobre
+   `--success-surface`, rechazado sobre `--destructive/10`) siempre con etiqueta
+   textual: el color nunca es la única señal.
