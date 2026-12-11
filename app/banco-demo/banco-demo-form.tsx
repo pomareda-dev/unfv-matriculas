@@ -7,15 +7,10 @@ import { payInBancoDemo, type BancoDemoActionState } from './actions'
 /**
  * F6, T4 — Formulario del banco demo (S2): código + monto + referencia.
  * La firma HMAC y el envío al webhook ocurren en la server action; acá
- * solo se recoge el resultado.
+ * solo se recoge el resultado. R1-002: el banco no prellena ni muestra
+ * datos del pago — el estudiante dicta código y monto.
  */
-export function BancoDemoForm({
-  defaultCode,
-  defaultAmount,
-}: {
-  defaultCode?: string
-  defaultAmount?: string
-}) {
+export function BancoDemoForm({ defaultCode }: { defaultCode?: string }) {
   const [state, formAction, pending] = useActionState<BancoDemoActionState, FormData>(
     payInBancoDemo,
     null,
@@ -38,7 +33,6 @@ export function BancoDemoForm({
         Monto a pagar (S/)
         <input
           name="monto"
-          defaultValue={defaultAmount ?? ''}
           required
           inputMode="decimal"
           placeholder="350.00"

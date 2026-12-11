@@ -23,21 +23,7 @@ export const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
   [PaymentStatus.REJECTED]: 'bg-red-50 text-red-700 border-red-200',
 }
 
-/** Pago por su código, con matrícula, estudiante y ciclo (banco demo). */
-export async function getPaymentByCode(paymentCode: string) {
-  return prisma.payment.findUnique({
-    where: { paymentCode },
-    include: {
-      enrollment: {
-        include: {
-          student: { select: { studentCode: true, firstName: true, lastName: true } },
-          term: { select: { code: true } },
-        },
-      },
-    },
-  })
-}
-
+/** Filtros del listado de /tesoreria (S4). */
 export type PaymentListFilters = {
   status?: PaymentStatus
   termId?: bigint
