@@ -49,6 +49,14 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   del slice auth (worktree ee25d32, lineage review-0b8153adaa83e485): **aprobada**; advisories
   aplicados en 1d6653c (h1 del login, chequeo redirect-aware y 6 anchos del DS). Env vars: el
   usuario las carga a mano en el dashboard (5 vars listadas; secret de webhook generado).
+- L6 (disposición RDD del rango F8): el candidato completo (141 paths, ~32k líneas) excede el
+  presupuesto de contexto del revisor nativo (stop terminal `lens_context_budget_exceeded`,
+  targets e7b4a866… y el previo; la continuación sancionada es trozar). Slice con la señal de
+  riesgo (auth/login/shell, commit ee25d32 en worktree propio): **revisión nativa aprobada**
+  (lineage review-0b8153adaa83e485, 3 lentes, 7 advisories → aplicados en 1d6653c). Delta
+  restante (base ee25d32 → HEAD: rediseños W1/W2/W3, comentarios, docs, fixes): assess nativo
+  **riesgo medio, reviewDue false (under_budget)** — sin revisión debida; cubierto por suite
+  127/127, TSC, chequeo responsive por rol (6 anchos del DS) y detector impeccable limpio.
 - [ ] T9 | S2 | Smoke test del flujo completo (login → oferta → matrícula → pago → confirmación → ficha) contra la URL de Vercel | commit: —
 
 ## Log
