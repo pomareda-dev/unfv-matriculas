@@ -104,18 +104,30 @@ con horarios.
 | `npm run db:init` | Bootstrap local: `supabase start` + migraciones + semilla |
 | `npm run db:migrate` | Aplica migraciones pendientes de Prisma (`migrate deploy`) |
 | `npm run db:reset` | Reinicializa la base local: `supabase db reset` + migraciones + semilla |
-| `npm run db:push:cloud` | Aplica las migraciones al proyecto cloud (ver abajo) |
+| `npm run db:push:cloud` | Sincroniza el proyecto cloud con la base local: migraciones + datos (ver abajo) |
+| `npm run db:seed:cloud` | Siembra el Auth del cloud (usuarios demo) y relinkeá `app_user` (ver abajo) |
 | `npm run lint` | ESLint |
 | `npx prisma studio` | Explorar la base desde la UI de Prisma |
 
 ### Base de datos en la nube
 
-`npm run db:push:cloud` aplica las migraciones de Prisma al proyecto de
-Supabase en la nube (no toca la base local). Requiere `CLOUD_DIRECT_DATABASE_URL`
-en `.env`: Dashboard → Connect → Connection string, con la opción directa o
-Session pooler (puerto 5432), no el transaction pooler (6543). La semilla no
-va incluida: para sembrar la nube hay que apuntar las variables de Supabase
-de `.env` al proyecto cloud y correr `npm run db:seed` conscientemente.
+`npm run db:push:cloud` deja el proyecto de Supabase en la nube como copia
+de la base local: aplica las migraciones de Prisma al cloud y después vuelca
+los datos del esquema `public` local (pg_dump desde el contenedor
+`supabase_db_*`) y los restaura en el cloud. ⚠ Requiere el stack local
+corriendo (Docker) y **borra todas las filas de `public` en el cloud**
+antes de restaurar; no toca `auth`/`storage` del cloud ni escribe en la base
+local. Requiere `CLOUD_DIRECT_DATABASE_URL` en `.env`: Dashboard → Connect →
+Connection string, con la opción directa o Session pooler (puerto 5432), no
+el transaction pooler (6543).
+
+**El login no se arregla con eso solo**: Supabase Auth (usuarios y
+contraseñas) vive en el esquema `auth` de cada proyecto, que la copia no
+toca, y `app_user.authUserId` queda apuntando a UUIDs locales. Después de
+cada `db:push:cloud` corré `npm run db:seed:cloud`, que crea/restaura los
+usuarios demo en el Auth del cloud vía Admin API (idempotente) y relinkeá
+`app_user` por email. Requiere `CLOUD_SUPABASE_URL` y
+`CLOUD_SERVICE_ROLE_KEY` en `.env` (Dashboard → Project Settings → API).
 
 ## Cómo revisar la Fase 2
 
