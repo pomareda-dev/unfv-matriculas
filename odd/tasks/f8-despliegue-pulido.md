@@ -32,10 +32,18 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   radios 2/12px, breakpoints 576/768/992/1200, Arial, foco 3px #135CA3, escala tipográfica,
   hover/pressed del naranja, success, plum) en `globals.css` + cva de componentes restilados
   (controles 48px) | commit: 1a186fc
-- [ ] T3 | S2, S3, S4 | Rediseño de layout raíz + navegación por rol + landing pública en `/` | commit: —
-- [ ] T4 | S3, S4 | Rediseño de las áreas por rol: login, estudiante (oferta, matrícula, dashboard, ficha), académico, admin, registros, tesorería, banco-demo | commit: —
-- [ ] T5 | S5 | Pasada de español neutro: textos visibles, mensajes de error, comentarios y documentación (README + docs/) | commit: —
-- [ ] T6 | S2 | Chequeo responsive (breakpoints del design system) y accesibilidad básica de las vistas rediseñadas | commit: —
+- [x] T3 | S2, S3, S4 | Rediseño de layout raíz + navegación por rol (AreaShell con banda
+  naranja 8px, wordmark UNFV, badges) + landing pública «solo consulta pública» + login con
+  shadcn + TermOffer compartido + `scripts/check-responsive.mjs` (Playwright, breakpoints del
+  DS) | commit: ee25d32
+- [x] T4 | S3, S4 | Rediseño de las áreas por rol por 3 workers con superficies disjuntas:
+  W1 académico → ea50d1f · W2 registros/admin/tesorería/banco-demo → 855514e · W3
+  estudiante+compartidos → 405c590 · fix SSR NativeSelect + role label → 8e78c06
+- [x] T5 | S5 | Pasada de español neutro: textos visibles (por superficie W1/W2/W3), README/docs
+  y lib/scripts (8e78c06), comentarios del académico (7a0805b). Suite 127/127 verde.
+- [x] T6 | S2 | Chequeo responsive por rol (scripts/check-responsive.mjs, 375/1440px, sin
+  desbordes ni errores de consola en los 5 roles) + detector impeccable sin hallazgos. La ficha
+  se verifica en T9 por diseño (404 sin matrícula CONFIRMED).
 - [ ] T7 | S2, S6 | Migraciones + seed en Supabase prod (credenciales del usuario; `db:push:cloud`/`db:seed:cloud`) | commit: scripts/docs si cambian
 - [ ] T8 | S2, S6 | Env vars en Vercel + deploy con credenciales del usuario | commit: docs del deploy
 - [ ] T9 | S2 | Smoke test del flujo completo (login → oferta → matrícula → pago → confirmación → ficha) contra la URL de Vercel | commit: —
