@@ -134,7 +134,20 @@ export default async function OfertaPage({ searchParams }: { searchParams: Searc
         </p>
       )}
 
-      <TermOffer sections={sections} />
+      {selectedTerm !== null && (
+        <form method="get" action="/estudiante/matricula" className="flex flex-col gap-4">
+          <input type="hidden" name="ciclo" value={selectedTerm.id.toString()} />
+          <TermOffer sections={sections} selectable={student !== null} />
+          {student !== null && (
+            <button
+              type="submit"
+              className="self-start rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              Matricularme con esta selección
+            </button>
+          )}
+        </form>
+      )}
     </div>
   )
 }
