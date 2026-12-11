@@ -178,13 +178,15 @@ export async function createStudent(
 }
 
 /**
- * Matrícula CONFIRMED con ítems de las secciones dadas: fabrica la
- * «historia académica» que RN-05 exige para los prerrequisitos.
+ * Matrícula con estado e ítems de las secciones dadas: fabrica la
+ * «historia académica» que RN-05 exige (CONFIRMED) o la ocupación de
+ * vacantes que RN-06 cuenta (PENDING_PAYMENT / REJECTED / …).
  */
-export async function createConfirmedEnrollment(input: {
+export async function createEnrollmentRecord(input: {
   studentId: bigint
   termId: bigint
   sectionIds: bigint[]
+  status: EnrollmentStatus
   code?: string
 }) {
   seq += 1
@@ -199,11 +201,24 @@ export async function createConfirmedEnrollment(input: {
       studentId: input.studentId,
       termId: input.termId,
       code: input.code ?? `MAT-${term.code}-${student.studentCode}-${seq}`,
-      status: EnrollmentStatus.CONFIRMED,
+      status: input.status,
       amount: term.enrollmentFee,
       items: {
         create: input.sectionIds.map((sectionId) => ({ sectionId })),
       },
     },
+  })
+}
+
+/** Matrícula CONFIRMED con ítems de las secciones dadas (historia para RN-05). */
+export async function createConfirmedEnrollment(input: {
+  studentId: bigint
+  termId: bigint
+  sectionIds: bigint[]
+  code?: string
+}) {
+  return createEnrollmentRecord({
+    ...input,
+    status: EnrollmentStatus.CONFIRMED,
   })
 }

@@ -2,7 +2,7 @@
 // dedicada está migrada, que `app/lib/db` conecta a ella vía
 // TEST_DATABASE_URL y que el TRUNCATE del beforeEach deja la base vacía.
 
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { prisma } from '@/app/lib/db'
 
@@ -15,6 +15,8 @@ import {
   createSchool,
   resetDb,
 } from './helpers'
+
+beforeEach(resetDb)
 
 describe('infraestructura de integración', () => {
   it('conecta a la base dedicada y responde consultas crudas', async () => {
@@ -52,7 +54,6 @@ describe('infraestructura de integración', () => {
   })
 
   it('resetDb deja la base vacía entre tests', async () => {
-    await resetDb()
     const [sections, students, terms] = await Promise.all([
       prisma.section.count(),
       prisma.student.count(),
@@ -66,6 +67,5 @@ describe('infraestructura de integración', () => {
     // el mismo código único sin conflicto.
     const term = await createTerm({ code: 'SMOKE-1' })
     expect(term.code).toBe('SMOKE-1')
-    await resetDb()
   })
 })
