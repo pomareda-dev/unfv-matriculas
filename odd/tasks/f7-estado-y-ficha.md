@@ -55,8 +55,8 @@ vuelo — decisión 4 del doc 01). Rama: `feat/f7-estado-ficha`. El usuario revi
 
 | ID | Spec | Ruta | Tarea | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1, S4, S8 | worker | `app/lib/estado.ts` (timeline puro) + `app/lib/estado-queries.ts` + dashboard dinámico `app/estudiante/page.tsx` + tests unit/integration | (pendiente) |
-| T2 | S2, S5, S6, S9 | worker | `/estudiante/ficha` + `app/lib/ficha.ts` + print CSS (`globals.css`, `area-shell.tsx`) + tests integration | (pendiente) |
+| T1 | S1, S4, S8 | worker | `app/lib/estado.ts` (timeline puro) + `app/lib/estado-queries.ts` + dashboard dinámico `app/estudiante/page.tsx` + tests unit/integration | 37b55c1 (doc de feature: bc28391) |
+| T2 | S2, S5, S6, S9 | worker | `/estudiante/ficha` + `app/lib/ficha.ts` + print CSS (`globals.css`, `area-shell.tsx`) + tests integration | 8736787 |
 | T3 | S2, S6 | inline | Docs: README (secciones ficha/dashboard), nota del gap (sin plan en Student, timeline sin timestamps) | (pendiente) |
 | T4 | S3, S7 | inline | Verificación final: `npm test`, `npm run test:integration`, `npx tsc --noEmit`, `npm run build`; assess + revisión nativa | (pendiente) |
 
@@ -65,3 +65,4 @@ vuelo — decisión 4 del doc 01). Rama: `feat/f7-estado-ficha`. El usuario revi
 - L1: "Implementa la Fase 7 del plan @docs/planificacion/04-plan-implementacion.md en una nueva rama con sus propios commits. Hazme todas las preguntas necesarias."
 - L2: Decisiones del usuario (Q&A): timeline = estados + intentos de pago (sin migraciones); ficha solo para el estudiante dueño con matrícula CONFIRMED; ficha completa (con nota: Student no tiene campo plan); verificación por capa, E2E completo en F8. Rama: `feat/f7-estado-ficha` desde `main`.
 - L3: Mapa del explorer (gentle-ai-explore): dashboard actual estático en `app/estudiante/page.tsx:1-44` (cards + UpcomingCard pendiente F7); guard de rol en layout (`requireRole(UserRole.STUDENT)`); sin timestamps en `Enrollment`/`Payment`; sin query de matrículas por estudiante (solo `getEnrollmentForStudentTerm` por ciclo); helpers de labels/estilos en `app/lib/matricula-queries.ts:14-26`; factories en `test/integration/helpers.ts` (`createEnrollmentRecord`, `createConfirmedEnrollment`); convención UI: Tailwind v4, `AreaShell`, pills, empty states con `rounded-xl border border-dashed`; no existe `@media print` en el repo.
+- L4: T1 completado (worker, RED→GREEN observado). Evidencia: unit 19/19 nuevos, suite completa 125/125, integración 9/9 (scoped), `tsc --noEmit` limpio. Desviación menor aceptada: la página es read-only y no llama `ensureActivePayment`; sin fila de pago muestra link de fallback a `/estudiante/matricula`. `PAYMENT_STATUS_LABELS` duplicado en `estado.ts` porque `pagos-queries.ts` es `server-only` y el builder debe quedar puro. **Límite de slice registrado**: el commit T1 (37b55c1) lleva 1083 líneas (486 de comportamiento + 597 de tests + doc); los tests de la regla viajan con el comportamiento en la misma unidad de trabajo — se decide la forma de entrega (squash o slice propio) al publicar.
