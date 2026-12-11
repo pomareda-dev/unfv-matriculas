@@ -33,9 +33,9 @@ rol por ruta. Rama: `feat/f1-autenticacion-usuarios`. El usuario revisa antes de
 | T2 | S1, S9 | inline | Sesión real: `getSessionUser()` (Supabase + join `app_user`) + access map + proxy real; eliminar stub cookie | c51cf1e |
 | T3 | S2 | inline | `/login` real (server action `signInWithPassword` + chequeo `app_user`) + logout + errores en español | c51cf1e |
 | T4 | S6, S7, S8 | inline | `npm run db:seed`: 5 usuarios auth + filas `app_user` enlazadas, idempotente | 7a6da88 |
-| T5 | S3, S4 | inline | Áreas por rol con guard server-side en layout: `/estudiante`, `/registros`, `/academico`, `/tesoreria`, `/admin` | — |
-| T6 | S5 | inline | CRUD usuarios en `/admin` (RF-12): lista, alta, detalle, rol, activar/desactivar | — |
-| T7 | S1-S4 | inline | Tests + verificación e2e local (login por rol, redirect de rol incorrecto) + cierre | — |
+| T5 | S3, S4 | inline | Áreas por rol con guard server-side en layout: `/estudiante`, `/registros`, `/academico`, `/tesoreria`, `/admin` | e850a59 |
+| T6 | S5 | inline | CRUD usuarios en `/admin` (RF-12): lista, alta, detalle, rol, activar/desactivar | ca78daf |
+| T7 | S1-S4 | inline | Tests + verificación e2e local (login por rol, redirect de rol incorrecto) + cierre | e850a59/ca78daf + Log L5-L7 |
 
 ## Log
 
@@ -43,3 +43,18 @@ rol por ruta. Rama: `feat/f1-autenticacion-usuarios`. El usuario revisa antes de
 - L2 (decisiones del usuario): RF-12 con CRUD completo en F1; seed por script npm con Admin API; confirmación de email desactivada (ya estaba en config local); `Demo1234!` para los 5 demo. `.env` queda a cargo del usuario (S10).
 - L3 (verificación T4): seed ejecutado 2× contra el stack local (creación + re-ejecución idempotente); login por password verificado contra GoTrue (`estudiante@demo`/`Demo1234!` → access_token); 5 filas `app_user` enlazadas por `authUserId`. Nota: las columnas Prisma quedaron camelCase (solo las tablas tienen `@@map`); el upsert PostgREST usa `authUserId`.
 - L4 (riesgo para fase posterior, no F1): las tablas creadas por Prisma no tienen RLS y el schema `public` queda expuesto por PostgREST; la app no usa PostgREST (Prisma directo), pero antes del deploy público (F8) conviene evaluar RLS o desexponer el schema.
+- L5 (hallazgo de entorno, acción requerida del usuario): el `DATABASE_URL` del `.env` apunta a `127.0.0.1:6543`, que no es el Postgres local (puerto real 54322; el pooler local está deshabilitado en `supabase/config.jsonc`). Con ese valor el runtime da `DatabaseNotReachable`. Hay que corregirlo en `.env`:
+  `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres`.
+- L6 (verificación T7, e2e contra dev server con cookies reales de @supabase/ssr): 10/10 OK —
+  (1) `/` sin sesión → 200 + CTA «Entrar»;
+  (2) `/estudiante` sin sesión → 307 a `/login`;
+  (3) STUDENT en `/estudiante` → 200 con «Área del Estudiante»;
+  (4) STUDENT en `/tesoreria` → 307 a `/estudiante` (rol incorrecto redirige a su área);
+  (5) ADMIN en `/admin/usuarios` → 200 con la tabla de usuarios;
+  (6) ADMIN en `/login` → 307 a `/admin`;
+  (7) STUDENT en `/admin/usuarios` → 307 a `/estudiante`;
+  (8) los 5 roles caen en su área con 200 y título correcto;
+  (9) auth user SIN fila `app_user` → tratado como anónimo (sin «Ir a mi área»), y
+  (10) ese usuario en ruta protegida → 307 a `/login`. Usuario descartable eliminado de auth tras la prueba.
+- L7 (verificación estática final): `vitest` 14/14 (access map + sesión mockeada), `tsc --noEmit` limpio, `eslint .` limpio, `next build` OK con todas las rutas de sesión dinámicas (ƒ) y proxy registrado. Las cookies de e2e se fabricaron con un helper efímero (no commiteado) sobre `signInWithPassword` real.
+- L8 (linderos de slice): la rama acumula 5 commits (~1619 líneas authored, lock excluido); para el PR conviene decidir si se abre como un solo PR de fase o encadenado por slices (auth+seed / guards / admin). Queda en manos del usuario antes del push.
