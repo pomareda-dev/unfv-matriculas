@@ -1,0 +1,239 @@
+// Prisma schema — Sistema de matrículas UNFV
+// Fuente: docs/planificacion/02-modelo-datos.md (13 tablas, enums del §3)
+// Datasource URL: prisma7.config.ts (DIRECT_DATABASE_URL para migraciones).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Enums (doc 02 §3) ──────────────────────────────────────────────
+
+enum UserRole {
+  STUDENT
+  REGISTRAR
+  ACADEMIC
+  TREASURY
+  ADMIN
+}
+
+enum StudentStatus {
+  ENABLED
+  DISABLED
+}
+
+enum AcademicTermStatus {
+  PLANNED
+  OPEN
+  CLOSED
+}
+
+enum EnrollmentStatus {
+  PENDING_PAYMENT
+  IN_PAYMENT_VALIDATION
+  CONFIRMED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+}
+
+// ── Oferta académica ───────────────────────────────────────────────
+
+model Faculty {
+  id   BigInt @id @default(autoincrement())
+  code String @unique
+  name String
+
+  schools ProfessionalSchool[]
+
+  @@map("faculty")
+}
+
+model ProfessionalSchool {
+  id        BigInt @id @default(autoincrement())
+  facultyId BigInt
+  code      String @unique
+  name      String
+
+  faculty   Faculty      @relation(fields: [facultyId], references: [id])
+  curricula Curriculum[]
+  students  Student[]
+
+  @@index([facultyId])
+  @@map("professional_school")
+}
+
+model Curriculum {
+  id       BigInt @id @default(autoincrement())
+  schoolId BigInt
+  code     String @unique
+  name     String
+
+  school  ProfessionalSchool @relation(fields: [schoolId], references: [id])
+  courses Course[]
+
+  @@index([schoolId])
+  @@map("curriculum")
+}
+
+model Course {
+  id           BigInt @id @default(autoincrement())
+  curriculumId BigInt
+  code         String @unique
+  name         String
+  credits      Int
+  cycleLevel   Int
+
+  curriculum      Curriculum           @relation(fields: [curriculumId], references: [id])
+  sections        Section[]
+  prerequisites   CoursePrerequisite[] @relation("CoursePrerequisites")
+  prerequisiteFor CoursePrerequisite[] @relation("PrerequisiteFor")
+
+  @@index([curriculumId])
+  @@map("course")
+}
+
+/// Prerrequisitos: un curso requiere N cursos aprobados (RN-05, doc 02 §4).
+model CoursePrerequisite {
+  courseId             BigInt
+  prerequisiteCourseId BigInt
+
+  course             Course @relation("CoursePrerequisites", fields: [courseId], references: [id])
+  prerequisiteCourse Course @relation("PrerequisiteFor", fields: [prerequisiteCourseId], references: [id])
+
+  @@id([courseId, prerequisiteCourseId])
+  @@map("course_prerequisite")
+}
+
+model AcademicTerm {
+  id              BigInt             @id @default(autoincrement())
+  code            String             @unique
+  enrollmentStart DateTime           @db.Date
+  enrollmentEnd   DateTime           @db.Date
+  enrollmentFee   Decimal            @db.Decimal(10, 2)
+  status          AcademicTermStatus @default(PLANNED)
+
+  sections    Section[]
+  enrollments Enrollment[]
+
+  @@map("academic_term")
+}
+
+model Section {
+  id         BigInt @id @default(autoincrement())
+  courseId   BigInt
+  termId     BigInt
+  code       String
+  teacher    String
+  totalSlots Int
+
+  course          Course           @relation(fields: [courseId], references: [id])
+  term            AcademicTerm     @relation(fields: [termId], references: [id])
+  scheduleSlots   ScheduleSlot[]
+  enrollmentItems EnrollmentItem[]
+
+  @@index([termId])
+  @@index([courseId])
+  @@map("section")
+}
+
+model ScheduleSlot {
+  id        BigInt   @id @default(autoincrement())
+  sectionId BigInt
+  weekday   Int
+  startTime DateTime @db.Time
+  endTime   DateTime @db.Time
+
+  section Section @relation(fields: [sectionId], references: [id])
+
+  @@index([sectionId])
+  @@map("schedule_slot")
+}
+
+// ── Usuarios y estudiantes ─────────────────────────────────────────
+
+model AppUser {
+  id         BigInt   @id @default(autoincrement())
+  authUserId String?  @unique @db.Uuid
+  email      String   @unique
+  role       UserRole
+  active     Boolean  @default(true)
+
+  students Student[]
+
+  @@map("app_user")
+}
+
+model Student {
+  id          BigInt        @id @default(autoincrement())
+  userId      BigInt?
+  schoolId    BigInt
+  studentCode String        @unique
+  firstName   String
+  lastName    String
+  status      StudentStatus @default(ENABLED)
+
+  user        AppUser?           @relation(fields: [userId], references: [id])
+  school      ProfessionalSchool @relation(fields: [schoolId], references: [id])
+  enrollments Enrollment[]
+
+  @@index([schoolId])
+  @@map("student")
+}
+
+// ── Matrícula ──────────────────────────────────────────────────────
+
+model Enrollment {
+  id        BigInt           @id @default(autoincrement())
+  studentId BigInt
+  termId    BigInt
+  code      String           @unique
+  status    EnrollmentStatus @default(PENDING_PAYMENT)
+  amount    Decimal          @db.Decimal(10, 2)
+
+  student Student          @relation(fields: [studentId], references: [id])
+  term    AcademicTerm     @relation(fields: [termId], references: [id])
+  items   EnrollmentItem[]
+  payment Payment?
+
+  // RN: una matrícula por estudiante y ciclo (doc 02 §4).
+  @@unique([studentId, termId])
+  @@map("enrollment")
+}
+
+model EnrollmentItem {
+  id           BigInt @id @default(autoincrement())
+  enrollmentId BigInt
+  sectionId    BigInt
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+  section    Section    @relation(fields: [sectionId], references: [id])
+
+  // RN: no repetir la misma sección en una matrícula. Dos secciones del
+  // mismo curso se bloquea por lógica en F5 (doc 02 §4).
+  @@unique([enrollmentId, sectionId])
+  @@map("enrollment_item")
+}
+
+// ── Pagos ──────────────────────────────────────────────────────────
+
+model Payment {
+  id            BigInt        @id @default(autoincrement())
+  enrollmentId  BigInt        @unique
+  paymentCode   String        @unique
+  amount        Decimal       @db.Decimal(10, 2)
+  status        PaymentStatus @default(PENDING)
+  bankReference String?
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id])
+
+  @@map("payment")
+}
