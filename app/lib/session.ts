@@ -1,62 +1,43 @@
 import 'server-only'
 
 import { cache } from 'react'
-import { cookies } from 'next/headers'
 
 import { UserRole } from '@/app/generated/prisma/enums'
 
-import { DEMO_ROLE_COOKIE } from './auth-constants'
-
-export { DEMO_ROLE_COOKIE }
+import { prisma } from './db'
+import { createSupabaseServerClient } from './supabase/server'
 
 /**
- * F0 demo stub — real Supabase Auth session arrives in F1.
- * The dev cookie stores the selected role; no database involved.
+ * Real session (F1): the Supabase Auth user validated against the
+ * `app_user` table, which is the single source of truth for roles.
+ * An auth user without an active app_user row has no access.
  */
 
 export type SessionUser = {
   id: number
+  authUserId: string
   email: string
-  name: string
   role: UserRole
 }
 
-// Emails match the planned demo seed (docs/planificacion/02-modelo-datos.md §6).
-const DEMO_USERS: Record<UserRole, SessionUser> = {
-  [UserRole.STUDENT]: {
-    id: 1,
-    email: 'estudiante@demo',
-    name: 'Estudiante Demo',
-    role: UserRole.STUDENT,
-  },
-  [UserRole.REGISTRAR]: {
-    id: 2,
-    email: 'registros@demo',
-    name: 'Registraduría Demo',
-    role: UserRole.REGISTRAR,
-  },
-  [UserRole.ACADEMIC]: {
-    id: 3,
-    email: 'academico@demo',
-    name: 'Académico Demo',
-    role: UserRole.ACADEMIC,
-  },
-  [UserRole.TREASURY]: {
-    id: 4,
-    email: 'tesoreria@demo',
-    name: 'Tesorería Demo',
-    role: UserRole.TREASURY,
-  },
-  [UserRole.ADMIN]: {
-    id: 5,
-    email: 'admin@demo',
-    name: 'Administrador Demo',
-    role: UserRole.ADMIN,
-  },
-}
-
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
-  const role = (await cookies()).get(DEMO_ROLE_COOKIE)?.value
-  if (role === undefined || !(role in DEMO_USERS)) return null
-  return DEMO_USERS[role as UserRole]
+  const supabase = await createSupabaseServerClient()
+
+  // getUser() revalidates the JWT with the auth server (no trusted cookie).
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (user === null) return null
+
+  const appUser = await prisma.appUser.findUnique({
+    where: { authUserId: user.id },
+  })
+  if (appUser === null || !appUser.active) return null
+
+  return {
+    id: Number(appUser.id),
+    authUserId: appUser.authUserId ?? '',
+    email: appUser.email,
+    role: appUser.role,
+  }
 })

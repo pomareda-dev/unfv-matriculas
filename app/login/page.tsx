@@ -1,49 +1,55 @@
-import { selectDemoRole } from '@/app/actions/session'
-import { UserRole } from '@/app/generated/prisma/enums'
-import { ROLE_LABELS } from '@/app/lib/role-labels'
+import { redirect } from 'next/navigation'
 
-const ROLE_HINTS: Record<UserRole, string> = {
-  [UserRole.STUDENT]: 'Consulta oferta y se matricula',
-  [UserRole.REGISTRAR]: 'Gestiona estudiantes y matrículas presenciales',
-  [UserRole.ACADEMIC]: 'Administra la oferta académica',
-  [UserRole.TREASURY]: 'Supervisa pagos',
-  [UserRole.ADMIN]: 'Acceso total',
-}
+import { LoginForm } from '@/app/login/login-form'
+import { ROLE_HOME } from '@/app/lib/access'
+import { getSessionUser } from '@/app/lib/session'
 
-export default function LoginPage() {
+export const dynamic = 'force-dynamic'
+
+/** Demo credentials seeded by `npm run db:seed` (password: Demo1234!). */
+const DEMO_ACCOUNTS = [
+  { email: 'admin@demo', area: 'Administración' },
+  { email: 'academico@demo', area: 'Oferta académica' },
+  { email: 'registros@demo', area: 'Registraduría' },
+  { email: 'tesoreria@demo', area: 'Tesorería' },
+  { email: 'estudiante@demo', area: 'Estudiante' },
+]
+
+export default async function LoginPage() {
+  // Signed-in users have no business on /login: send them to their area.
+  const user = await getSessionUser()
+  if (user !== null) {
+    redirect(ROLE_HOME[user.role])
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-gray-50 p-8">
       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-sm">
         <p className="text-sm font-medium text-blue-600">UNFV · Matrículas</p>
-        <h1 className="mt-1 text-2xl font-bold text-gray-900">
-          Iniciar sesión (demo)
-        </h1>
+        <h1 className="mt-1 text-2xl font-bold text-gray-900">Iniciar sesión</h1>
         <p className="mt-2 text-sm text-gray-500">
-          Elegí un rol para entrar al sistema. La autenticación real con
-          Supabase Auth llega en la Fase 1.
+          Accedé con tu correo y contraseña institucional.
         </p>
 
-        <div className="mt-6 flex flex-col gap-3">
-          {(Object.values(UserRole) as UserRole[]).map((role) => (
-            <form key={role} action={selectDemoRole}>
-              <input type="hidden" name="role" value={role} />
-              <button
-                type="submit"
-                className="flex w-full items-center justify-between rounded-lg border border-gray-200 px-4 py-3 text-left transition hover:border-blue-400 hover:bg-blue-50"
-              >
-                <span>
-                  <span className="block font-medium text-gray-900">
-                    {ROLE_LABELS[role]}
-                  </span>
-                  <span className="block text-xs text-gray-500">
-                    {ROLE_HINTS[role]}
-                  </span>
-                </span>
-                <span className="text-gray-300">→</span>
-              </button>
-            </form>
-          ))}
-        </div>
+        <LoginForm />
+
+        <section className="mt-6 rounded-lg border border-dashed border-gray-200 p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Cuentas demo
+          </h2>
+          <ul className="mt-2 flex flex-col gap-1 text-xs text-gray-600">
+            {DEMO_ACCOUNTS.map((account) => (
+              <li key={account.email} className="flex justify-between gap-2">
+                <span className="font-mono">{account.email}</span>
+                <span className="text-gray-400">{account.area}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-gray-500">
+            Contraseña: <span className="font-mono">Demo1234!</span> (seed con{' '}
+            <span className="font-mono">npm run db:seed</span>)
+          </p>
+        </section>
       </div>
     </main>
   )

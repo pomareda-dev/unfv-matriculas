@@ -1,43 +1,92 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const cookieState = vi.hoisted(() => ({ values: new Map<string, string>() }))
+import { UserRole } from '@/app/generated/prisma/enums'
 
-vi.mock('next/headers', () => ({
-  cookies: async () => ({
-    get: (name: string) => {
-      const value = cookieState.values.get(name)
-      return value === undefined ? undefined : { name, value }
-    },
-  }),
+const mocks = vi.hoisted(() => ({
+  supabaseAuth: { getUser: vi.fn() },
+  appUserFindUnique: vi.fn(),
 }))
 
-import { UserRole } from '@/app/generated/prisma/enums'
-import { DEMO_ROLE_COOKIE, getSessionUser } from '../session'
+// getSessionUser must not touch next/headers or the network directly;
+// both dependencies are replaced with in-memory fakes.
+vi.mock('@/app/lib/supabase/server', () => ({
+  createSupabaseServerClient: vi.fn(async () => ({
+    auth: mocks.supabaseAuth,
+  })),
+}))
 
-describe('getSessionUser (F0 demo stub)', () => {
+vi.mock('@/app/lib/db', () => ({
+  prisma: { appUser: { findUnique: mocks.appUserFindUnique } },
+}))
+
+import { getSessionUser } from '../session'
+
+const AUTH_USER_ID = '00000000-0000-4000-8000-000000000001'
+
+function authUser() {
+  return { id: AUTH_USER_ID, email: 'estudiante@demo' }
+}
+
+function appUser(overrides: Record<string, unknown> = {}) {
+  return {
+    id: BigInt(10),
+    authUserId: AUTH_USER_ID,
+    email: 'estudiante@demo',
+    role: UserRole.STUDENT,
+    active: true,
+    ...overrides,
+  }
+}
+
+describe('getSessionUser (F1 real session)', () => {
   beforeEach(() => {
-    cookieState.values.clear()
+    mocks.supabaseAuth.getUser.mockReset()
+    mocks.appUserFindUnique.mockReset()
   })
 
-  it('returns null when no demo role cookie is set', async () => {
+  it('returns null when Supabase reports no session', async () => {
+    mocks.supabaseAuth.getUser.mockResolvedValue({
+      data: { user: null },
+    })
+
+    expect(await getSessionUser()).toBeNull()
+    expect(mocks.appUserFindUnique).not.toHaveBeenCalled()
+  })
+
+  it('returns null when the auth user has no app_user row', async () => {
+    mocks.supabaseAuth.getUser.mockResolvedValue({
+      data: { user: authUser() },
+    })
+    mocks.appUserFindUnique.mockResolvedValue(null)
+
     expect(await getSessionUser()).toBeNull()
   })
 
-  it('returns null for an unknown role value', async () => {
-    cookieState.values.set(DEMO_ROLE_COOKIE, 'SUPERUSER')
+  it('returns null when the app_user row is deactivated', async () => {
+    mocks.supabaseAuth.getUser.mockResolvedValue({
+      data: { user: authUser() },
+    })
+    mocks.appUserFindUnique.mockResolvedValue(appUser({ active: false }))
+
     expect(await getSessionUser()).toBeNull()
   })
 
-  it('returns the demo user for every role', async () => {
-    for (const role of Object.values(UserRole)) {
-      cookieState.values.set(DEMO_ROLE_COOKIE, role)
+  it('returns the role-bound session user for an active account', async () => {
+    mocks.supabaseAuth.getUser.mockResolvedValue({
+      data: { user: authUser() },
+    })
+    mocks.appUserFindUnique.mockResolvedValue(appUser())
 
-      const user = await getSessionUser()
+    const user = await getSessionUser()
 
-      expect(user?.role).toBe(role)
-      expect(user?.email).toMatch(/@demo/)
-      expect(user?.name).toBeTruthy()
-      expect(user?.id).toBeGreaterThan(0)
-    }
+    expect(user).toEqual({
+      id: 10,
+      authUserId: AUTH_USER_ID,
+      email: 'estudiante@demo',
+      role: UserRole.STUDENT,
+    })
+    expect(mocks.appUserFindUnique).toHaveBeenCalledWith({
+      where: { authUserId: AUTH_USER_ID },
+    })
   })
 })

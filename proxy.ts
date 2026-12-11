@@ -1,23 +1,34 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { DEMO_ROLE_COOKIE } from '@/app/lib/auth-constants'
+import { resolveAccess } from '@/app/lib/access'
+import { createSupabaseProxyClient } from '@/app/lib/supabase/proxy-client'
 
-// F0 stub: everything outside these paths requires a demo role cookie.
-// Real Supabase Auth session check arrives in F1.
-const PUBLIC_PATHS = ['/', '/login']
+/**
+ * Session middleware (F1). Validates the Supabase Auth session on every
+ * request and refreshes tokens via @supabase/ssr. Role-level enforcement
+ * lives in the server layouts (requireRole), as the plan states; here we
+ * only keep anonymous users out of protected paths and redirect signed-in
+ * users away from /login.
+ */
+export async function proxy(request: NextRequest) {
+  const { client, getResponse } = createSupabaseProxyClient(request)
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  if (PUBLIC_PATHS.includes(pathname)) {
-    return NextResponse.next()
+  // getUser() validates the token against the auth server instead of
+  // trusting cookie presence (F0 advisory R3-002). Role-level enforcement
+  // happens in server layouts (requireRole); the proxy only keeps anonymous
+  // users out of protected paths.
+  const {
+    data: { user },
+  } = await client.auth.getUser()
+
+  if (user === null) {
+    const decision = resolveAccess(request.nextUrl.pathname, null)
+    if (decision.kind === 'redirect') {
+      return NextResponse.redirect(new URL(decision.to, request.url))
+    }
   }
 
-  const role = request.cookies.get(DEMO_ROLE_COOKIE)?.value
-  if (role === undefined) {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  return NextResponse.next()
+  return getResponse()
 }
 
 export const config = {
