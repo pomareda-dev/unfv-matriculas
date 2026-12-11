@@ -17,13 +17,13 @@ Fase 0 del plan de implementación (`docs/planificacion/04-plan-implementacion.m
 
 | ID | Spec | Ruta | Tarea | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S7 | inline | Rama + commit de housekeeping (archivos llevados de main) | pending |
-| T2 | S1 | explorer | Mapa de guías Next 16 con evidencia path:line | pending |
-| T3 | S8 | inline | Supabase CLI + `supabase init`/`start` + `.env` con `DATABASE_URL`/`DIRECT_DATABASE_URL` | pending |
-| T4 | S2, S3 | inline | Prisma init + schema completo según doc 02 + primera migración aplicada | pending |
-| T5 | S4 | inline | Vitest configurado + tests del stub de sesión | pending |
-| T6 | S4, S6 | inline | Middleware de auth + `getSessionUser()` + `/login` stub con selector de rol | pending |
-| T7 | S5 | inline | Verificación punta a punta: app corre con login stub, migración aplicada, tests verdes; cierre de commits | pending |
+| T1 | S7 | inline | Rama + commit de housekeeping (archivos llevados de main) | a5cc6a9 |
+| T2 | S1 | explorer | Mapa de guías Next 16 con evidencia path:line | a5cc6a9 (evidencia en Log) |
+| T3 | S8 | inline | Supabase CLI + `supabase init`/`start` + `.env` con `DATABASE_URL`/`DIRECT_DATABASE_URL` | 48ea314 (`.env`/`.env.example` pendientes: el guard del harness bloquea escribirlos; snippet entregado al usuario) |
+| T4 | S2, S3 | inline | Prisma init + schema completo según doc 02 + primera migración aplicada | 48ea314 |
+| T5 | S4 | inline | Vitest configurado + tests del stub de sesión | commit B (ver Log) |
+| T6 | S4, S6 | inline | Middleware de auth + `getSessionUser()` + `/login` stub con selector de rol | commit B (ver Log) |
+| T7 | S5 | inline | Verificación punta a punta: app corre con login stub, migración aplicada, tests verdes; cierre de commits | commit B (ver Log) |
 
 ## Log
 
