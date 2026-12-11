@@ -7,6 +7,10 @@ import { PrismaClient } from '@/app/generated/prisma/client'
  * Prisma 7 requires a driver adapter at runtime. The app connects with
  * DATABASE_URL (transaction pooler in hosted environments; direct URL
  * locally). Migrations keep using DIRECT_DATABASE_URL via prisma7.config.ts.
+ *
+ * The client is created lazily on first use, NOT at module import: builds
+ * (Vercel) collect page data without a database, so a missing DATABASE_URL
+ * must only fail when the app actually queries.
  */
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL
@@ -21,9 +25,22 @@ function createPrismaClient(): PrismaClient {
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient()
-
-// Avoid growing a client pool on every dev-server module reload.
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma
+function getPrisma(): PrismaClient {
+  if (globalForPrisma.prisma === undefined) {
+    globalForPrisma.prisma = createPrismaClient()
+  }
+  return globalForPrisma.prisma
 }
+
+/**
+ * Lazy singleton proxy: call sites keep using `prisma.model.query(...)`
+ * while the real client (and its DATABASE_URL validation) is only created
+ * on the first actual query. Dev-server reloads reuse the cached client.
+ */
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const client = getPrisma()
+    const value = Reflect.get(client, prop, receiver)
+    return typeof value === 'function' ? value.bind(client) : value
+  },
+})
