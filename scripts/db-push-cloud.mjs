@@ -118,6 +118,11 @@ const dump = spawnSync(
     'postgres',
     '--data-only',
     '--schema=public',
+    // La historia de migraciones del cloud es la que dejó `migrate deploy`
+    // en el paso 1: no se sobrescribe con la del local (R3-002). Sin esto, un
+    // local atrasado haría que el próximo `migrate deploy` del cloud
+    // reintente una migración ya aplicada y falle en el DDL.
+    '--exclude-table-data=public._prisma_migrations',
     '--inserts',
     '--no-owner',
     '--no-privileges',
@@ -134,14 +139,17 @@ if (dump.status !== 0 || dump.stdout === '') {
 }
 
 // ── 3. Truncar public en el cloud ──────────────────────────────────
-// Recorre las tablas existentes en public (incluida _prisma_migrations,
-// que luego repone el dump) para que el resultado sea una copia exacta.
+// Recorre las tablas de datos existentes en public, EXCEPTO
+// _prisma_migrations: su contenido en el cloud es la historia que dejó
+// `migrate deploy` (paso 1) y debe preservarse (R3-002).
 
 console.log('→ Truncando tablas de public en el cloud…')
 const TRUNCATE_SQL = `DO $$
 DECLARE r record;
 BEGIN
-  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+  FOR r IN SELECT tablename FROM pg_tables
+           WHERE schemaname = 'public'
+             AND tablename <> '_prisma_migrations' LOOP
     EXECUTE format('TRUNCATE TABLE public.%I CASCADE', r.tablename);
   END LOOP;
 END
