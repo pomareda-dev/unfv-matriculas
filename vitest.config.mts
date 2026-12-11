@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
@@ -16,5 +16,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['app/**/*.test.ts', 'test/**/*.test.ts'],
+    // Las pruebas de integración necesitan un Postgres real y corren aparte:
+    // `npm run test:integration` (vitest.integration.config.mts).
+    exclude: [...configDefaults.exclude, 'test/integration/**'],
   },
 })
