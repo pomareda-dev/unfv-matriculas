@@ -14,12 +14,13 @@ y banco demo, RF-08/09/10) completada en la rama `feat/f6-pagos`**:
 código de pago con reintentos, webhook del banco demo firmado con HMAC y
 `/tesoreria` para supervisar los pagos. **F7 (estado y ficha, RF-11)
 completada en la rama `feat/f7-estado-ficha`**: dashboard del estudiante
-con timeline y ficha de matrícula imprimible. **F8 (despliegue y pulido, en
-curso en la rama `feat/f8-despliegue-pulido`)**: rediseño completo de la UI
-con shadcn/ui y el [design system de
+con timeline y ficha de matrícula imprimible. **F8 (despliegue y pulido)
+completada en la rama `feat/f8-despliegue-pulido`**: rediseño completo de
+la UI con shadcn/ui y el [design system de
 Sainsbury's](docs/DESIGN.md), textos en español neutro, chequeo responsive
-por rol (`scripts/check-responsive.mjs`) y despliegue a Supabase prod +
-Vercel según el [plan de
+por rol (`scripts/check-responsive.mjs`) y demo desplegada en
+<https://unfv-matriculas.vercel.app> (Supabase prod + Vercel, smoke test
+del flujo completo en `scripts/smoke-test.mjs`), según el [plan de
 implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos

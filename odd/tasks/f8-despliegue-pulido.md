@@ -44,11 +44,12 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
 - [x] T6 | S2 | Chequeo responsive por rol (scripts/check-responsive.mjs, 375/1440px, sin
   desbordes ni errores de consola en los 5 roles) + detector impeccable sin hallazgos. La ficha
   se verifica en T9 por diseño (404 sin matrícula CONFIRMED).
-- [ ] T7 | S2, S6 | Migraciones + seed en Supabase prod (credenciales del usuario; `db:push:cloud`/`db:seed:cloud`) | commit: scripts/docs si cambian
-- [ ] T8 | S2, S6 | Env vars en Vercel + deploy con credenciales del usuario | revisión nativa
-  del slice auth (worktree ee25d32, lineage review-0b8153adaa83e485): **aprobada**; advisories
-  aplicados en 1d6653c (h1 del login, chequeo redirect-aware y 6 anchos del DS). Env vars: el
-  usuario las carga a mano en el dashboard (5 vars listadas; secret de webhook generado).
+- [x] T7 | S2, S6 | Migraciones + seed en Supabase prod: `db:push:cloud` (esquema + datos de
+  public) + `db:seed:cloud` (15 usuarios demo relinkeados) — ejecutados con las credenciales
+  del usuario | commit: scripts ya existentes
+- [x] T8 | S2, S6 | Env vars en Vercel (cargadas a mano por el usuario; 5 vars verificadas con
+  `vercel env ls`) + `vercel deploy --prod` → **https://unfv-matriculas.vercel.app** |
+  revisión nativa del slice auth aprobada + advisories en 1d6653c (ver L6)
 - L6 (disposición RDD del rango F8): el candidato completo (141 paths, ~32k líneas) excede el
   presupuesto de contexto del revisor nativo (stop terminal `lens_context_budget_exceeded`,
   targets e7b4a866… y el previo; la continuación sancionada es trozar). Slice con la señal de
@@ -57,7 +58,10 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   restante (base ee25d32 → HEAD: rediseños W1/W2/W3, comentarios, docs, fixes): assess nativo
   **riesgo medio, reviewDue false (under_budget)** — sin revisión debida; cubierto por suite
   127/127, TSC, chequeo responsive por rol (6 anchos del DS) y detector impeccable limpio.
-- [ ] T9 | S2 | Smoke test del flujo completo (login → oferta → matrícula → pago → confirmación → ficha) contra la URL de Vercel | commit: —
+- [x] T9 | S2 | Smoke test del flujo completo contra la URL de Vercel
+  (`scripts/smoke-test.mjs`): 8/8 verde — login (student08@demo) → oferta → 2 secciones →
+  confirmación → código `UNFV-20261-20230008` · S/ 350.00 → banco demo → webhook → CONFIRMED →
+  ficha imprimible | commit: smoke-test.mjs en este slice
 
 ## Log
 
