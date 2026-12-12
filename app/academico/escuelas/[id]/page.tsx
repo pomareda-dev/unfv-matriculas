@@ -34,56 +34,83 @@ export default async function EscuelaDetallePage({
     orderBy: { name: 'asc' },
     select: { id: true, name: true },
   })
-  // BigInt ids must stay server-side: the client form receives strings.
+  // Los ids BigInt se quedan en el servidor: el formulario recibe strings.
   const facultyOptions = faculties.map((faculty) => ({
     id: faculty.id.toString(),
     name: faculty.name,
   }))
 
-  return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/escuelas" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a escuelas
-      </Link>
+  const curriculumCount = school._count.curricula
+  const studentCount = school._count.students
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">{school.name}</h1>
-        <dl className="mt-4 flex flex-col gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Código:</dt>
-            <dd className="text-gray-900">{school.code}</dd>
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/escuelas"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a escuelas
+        </Link>
+        <h1 className="type-display-3">{school.name}</h1>
+        <p className="type-caption text-muted-foreground">
+          Código {school.code} · {school.faculty.name} · {curriculumCount}{' '}
+          {curriculumCount === 1 ? 'plan' : 'planes'} · {studentCount}{' '}
+          {studentCount === 1 ? 'estudiante' : 'estudiantes'}
+        </p>
+      </div>
+
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos de la escuela</h2>
+        </header>
+        <dl className="grid gap-x-6 gap-y-2 px-4 py-4 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Código</dt>
+            <dd className="text-muted-foreground">{school.code}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Facultad:</dt>
-            <dd className="text-gray-900">{school.faculty.name}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Facultad</dt>
+            <dd className="text-muted-foreground">{school.faculty.name}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Planes:</dt>
-            <dd className="text-gray-900">{school._count.curricula}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Planes</dt>
+            <dd className="text-muted-foreground">{curriculumCount}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Estudiantes:</dt>
-            <dd className="text-gray-900">{school._count.students}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Estudiantes</dt>
+            <dd className="text-muted-foreground">{studentCount}</dd>
           </div>
         </dl>
+      </section>
 
-        <SchoolEditForm
-          id={school.id.toString()}
-          code={school.code}
-          name={school.name}
-          facultyId={school.facultyId.toString()}
-          faculties={facultyOptions}
-        />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Editar escuela</h2>
+        </header>
+        <div className="px-4 py-4">
+          <SchoolEditForm
+            id={school.id.toString()}
+            code={school.code}
+            name={school.name}
+            facultyId={school.facultyId.toString()}
+            faculties={facultyOptions}
+          />
+        </div>
+      </section>
 
-      <div className="rounded-xl border border-red-200 bg-white p-6">
-        <h2 className="text-lg font-bold text-gray-900">Eliminar escuela</h2>
-        <p className="mt-1 text-sm text-gray-500">
-          Solo se puede eliminar una escuela sin planes ni estudiantes
-          asociados.
-        </p>
-        <DeleteSchoolForm id={school.id.toString()} />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Eliminar escuela</h2>
+        </header>
+        <div className="flex flex-col gap-4 px-4 py-4">
+          <p className="type-body text-muted-foreground">
+            Solo se puede eliminar una escuela sin planes ni estudiantes
+            asociados.
+          </p>
+          <DeleteSchoolForm id={school.id.toString()} />
+        </div>
+      </section>
     </div>
   )
 }

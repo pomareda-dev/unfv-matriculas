@@ -71,7 +71,7 @@ const dbContainers = ps.stdout
   .filter((name) => name.startsWith('supabase_db_'))
 if (dbContainers.length === 0) {
   fail(
-    'No hay contenedor supabase_db_* corriendo. Levantá el stack local ' +
+    'No hay contenedor supabase_db_* corriendo. Levanta el stack local ' +
       'primero (npm run db:init o npx supabase start).',
   )
 }
@@ -180,6 +180,6 @@ if (restore.error !== undefined || restore.status !== 0) {
 
 console.log('✔ Cloud sincronizado: migraciones + datos de public copiados desde la base local.')
 console.log(
-  'ℹ Supabase Auth (login) no se copia con esto: corré npm run db:seed:cloud ' +
+  'ℹ Supabase Auth (login) no se copia con esto: corre npm run db:seed:cloud ' +
     'para crear los usuarios en el Auth del cloud y relinkear app_user.',
 )

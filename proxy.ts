@@ -4,19 +4,19 @@ import { resolveAccess } from '@/app/lib/access'
 import { createSupabaseProxyClient } from '@/app/lib/supabase/proxy-client'
 
 /**
- * Session middleware (F1). Validates the Supabase Auth session on every
- * request and refreshes tokens via @supabase/ssr. Role-level enforcement
- * lives in the server layouts (requireRole), as the plan states; here we
- * only keep anonymous users out of protected paths and redirect signed-in
- * users away from /login.
+ * Middleware de sesión (F1). Valida la sesión de Supabase Auth en cada request
+ * y renueva los tokens vía @supabase/ssr. La aplicación de roles vive en los
+ * layouts de servidor (requireRole), como dice el plan; aquí solo se mantiene a
+ * los usuarios anónimos fuera de las rutas protegidas y se redirige a los
+ * usuarios con sesión fuera de /login.
  */
 export async function proxy(request: NextRequest) {
   const { client, getResponse } = createSupabaseProxyClient(request)
 
-  // getUser() validates the token against the auth server instead of
-  // trusting cookie presence (F0 advisory R3-002). Role-level enforcement
-  // happens in server layouts (requireRole); the proxy only keeps anonymous
-  // users out of protected paths.
+  // getUser() valida el token contra el servidor de auth en vez de confiar en
+  // la presencia de la cookie (advertencia R3-002 de F0). La aplicación de roles
+  // ocurre en los layouts de servidor (requireRole); el proxy solo mantiene a los
+  // usuarios anónimos fuera de las rutas protegidas.
   const {
     data: { user },
   } = await client.auth.getUser()
@@ -32,6 +32,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // All routes except Next internals and static assets.
+  // Todas las rutas excepto los internos de Next y los assets estáticos.
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 }

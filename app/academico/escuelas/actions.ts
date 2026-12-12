@@ -8,7 +8,7 @@ import { UserRole } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
 import { requireRole } from '@/app/lib/require-role'
 
-/** Column limits from the init migration (professional_school). */
+/** Límites de columna de la migración inicial (professional_school). */
 const CODE_MAX_LENGTH = 20
 const NAME_MAX_LENGTH = 100
 
@@ -18,25 +18,25 @@ type ParsedSchool =
   | { error: string }
   | { code: string; name: string; facultyId: number }
 
-/** Positive integer ids arrive as strings from the form/hidden inputs. */
+/** Los ids enteros positivos llegan como texto desde el formulario/inputs ocultos. */
 function parsePositiveInt(value: FormDataEntryValue | null): number | null {
   const parsed = Number(value)
   if (!Number.isInteger(parsed) || parsed <= 0) return null
   return parsed
 }
 
-/** Normalize and validate the shared create/edit fields (S5). */
+/** Normaliza y valida los campos compartidos de alta y edición (S5). */
 function parseSchoolForm(formData: FormData): ParsedSchool {
   const code = String(formData.get('code') ?? '').trim()
   const name = String(formData.get('name') ?? '').trim()
   const facultyId = parsePositiveInt(formData.get('facultyId'))
 
   if (facultyId === null) return { error: 'Selecciona una facultad.' }
-  if (code === '') return { error: 'Ingresá el código de la escuela.' }
+  if (code === '') return { error: 'Ingresa el código de la escuela.' }
   if (code.length > CODE_MAX_LENGTH) {
     return { error: `El código no puede tener más de ${CODE_MAX_LENGTH} caracteres.` }
   }
-  if (name === '') return { error: 'Ingresá el nombre de la escuela.' }
+  if (name === '') return { error: 'Ingresa el nombre de la escuela.' }
   if (name.length > NAME_MAX_LENGTH) {
     return { error: `El nombre no puede tener más de ${NAME_MAX_LENGTH} caracteres.` }
   }
@@ -44,7 +44,7 @@ function parseSchoolForm(formData: FormData): ParsedSchool {
   return { code, name, facultyId }
 }
 
-/** Create a professional school attached to an existing faculty. */
+/** Crea una escuela profesional asociada a una facultad existente. */
 export async function createSchool(
   _prevState: SchoolActionState,
   formData: FormData,
@@ -75,7 +75,7 @@ export async function createSchool(
   redirect('/academico/escuelas')
 }
 
-/** Update an existing school; its faculty may also change. */
+/** Actualiza una escuela existente; su facultad también puede cambiar. */
 export async function updateSchool(
   _prevState: SchoolActionState,
   formData: FormData,
@@ -118,8 +118,8 @@ export async function updateSchool(
 }
 
 /**
- * Delete a school (S5): dependencies are blocked with a friendly message
- * instead of letting the foreign key fail.
+ * Elimina una escuela (S5): las dependencias bloquean el borrado con un mensaje
+ * amable en vez de dejar que falle la clave foránea.
  */
 export async function deleteSchool(
   _prevState: SchoolActionState,

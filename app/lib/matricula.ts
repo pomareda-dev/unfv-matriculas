@@ -1,7 +1,7 @@
-// Shared validation helpers for enrollment registration (F5, RF-06/RF-07).
-// Pure functions only: no database access, fully unit-testable.
-// Error strings are user-facing, so they are in Spanish by convention.
-// The transactional service that uses these rules lives in
+// Helpers de validación compartidos por el registro de matrícula (F5, RF-06/RF-07).
+// Solo funciones puras: sin acceso a base de datos, totalmente testeables por unidad.
+// Los mensajes de error los ve el usuario, así que van en español por convención.
+// El servicio transaccional que usa estas reglas vive en
 // `app/lib/matricula-service.ts`.
 
 import { AcademicTermStatus } from '@/app/generated/prisma/enums'

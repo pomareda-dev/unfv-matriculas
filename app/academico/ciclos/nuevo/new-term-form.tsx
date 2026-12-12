@@ -3,6 +3,16 @@
 import { useActionState } from 'react'
 
 import { AcademicTermStatus } from '@/app/generated/prisma/enums'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 
 import { createTerm, type TermActionState } from '../actions'
 import { TERM_STATUS_LABELS } from '../term-format'
@@ -16,82 +26,82 @@ export function NewTermForm() {
   )
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Código
-        <input
-          type="text"
-          name="code"
-          required
-          maxLength={20}
-          placeholder="2026-I"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Inicio de matrícula
-          <input
-            type="date"
-            name="enrollmentStart"
+    <form action={formAction}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="term-code">Código</FieldLabel>
+          <Input
+            id="term-code"
+            type="text"
+            name="code"
             required
-            className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
+            maxLength={20}
+            placeholder="2026-I"
           />
-        </label>
+          <FieldDescription>
+            Máximo 20 caracteres, por ejemplo 2026-I.
+          </FieldDescription>
+        </Field>
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-          Fin de matrícula
-          <input
-            type="date"
-            name="enrollmentEnd"
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field>
+            <FieldLabel htmlFor="term-start">Inicio de matrícula</FieldLabel>
+            <Input
+              id="term-start"
+              type="date"
+              name="enrollmentStart"
+              required
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="term-end">Fin de matrícula</FieldLabel>
+            <Input id="term-end" type="date" name="enrollmentEnd" required />
+          </Field>
+        </div>
+
+        <Field>
+          <FieldLabel htmlFor="term-fee">Importe (S/)</FieldLabel>
+          <Input
+            id="term-fee"
+            type="text"
+            name="enrollmentFee"
             required
-            className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
+            inputMode="decimal"
+            placeholder="350.00"
           />
-        </label>
-      </div>
+          <FieldDescription>
+            Importe de la matrícula en soles, por ejemplo 350.00.
+          </FieldDescription>
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Importe (S/)
-        <input
-          type="text"
-          name="enrollmentFee"
-          required
-          inputMode="decimal"
-          placeholder="350.00"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="term-status">Estado</FieldLabel>
+          <NativeSelect
+            id="term-status"
+            name="status"
+            required
+            defaultValue={AcademicTermStatus.PLANNED}
+            className="w-full"
+          >
+            {STATUS_OPTIONS.map((status) => (
+              <NativeSelectOption key={status} value={status}>
+                {TERM_STATUS_LABELS[status]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Estado
-        <select
-          name="status"
-          required
-          defaultValue={AcademicTermStatus.PLANNED}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        >
-          {STATUS_OPTIONS.map((status) => (
-            <option key={status} value={status}>
-              {TERM_STATUS_LABELS[status]}
-            </option>
-          ))}
-        </select>
-      </label>
+        {state?.error !== undefined && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
 
-      {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Creando…' : 'Crear ciclo'}
-      </button>
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Creando…' : 'Crear ciclo'}
+        </Button>
+      </FieldGroup>
     </form>
   )
 }

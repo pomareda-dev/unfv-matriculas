@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { UserRole } from '@/app/generated/prisma/enums'
+import { AcademicTermStatus, UserRole } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
 import { requireRole } from '@/app/lib/require-role'
+import { Badge } from '@/components/ui/badge'
 
 import {
   TERM_STATUS_LABELS,
@@ -32,46 +33,85 @@ export default async function CicloDetallePage({
   if (term === null) notFound()
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/ciclos" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver
-      </Link>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/ciclos"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a ciclos
+        </Link>
+        <h1 className="type-display-3">{term.code}</h1>
+        <p className="type-caption text-muted-foreground">
+          {TERM_STATUS_LABELS[term.status]} · matrícula del{' '}
+          {formatTermDate(term.enrollmentStart)} al{' '}
+          {formatTermDate(term.enrollmentEnd)} · importe{' '}
+          {formatTermFee(term.enrollmentFee)}
+        </p>
+      </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">{term.code}</h1>
-        <dl className="mt-4 flex flex-col gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Inicio de matrícula:</dt>
-            <dd className="text-gray-900">{formatTermDate(term.enrollmentStart)}</dd>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos del ciclo</h2>
+        </header>
+        <dl className="grid gap-x-6 gap-y-2 px-4 py-4 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Inicio de matrícula</dt>
+            <dd className="text-muted-foreground">
+              {formatTermDate(term.enrollmentStart)}
+            </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Fin de matrícula:</dt>
-            <dd className="text-gray-900">{formatTermDate(term.enrollmentEnd)}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Fin de matrícula</dt>
+            <dd className="text-muted-foreground">
+              {formatTermDate(term.enrollmentEnd)}
+            </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Importe:</dt>
-            <dd className="text-gray-900">{formatTermFee(term.enrollmentFee)}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Importe</dt>
+            <dd className="text-muted-foreground">
+              {formatTermFee(term.enrollmentFee)}
+            </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Estado:</dt>
-            <dd className="text-gray-900">{TERM_STATUS_LABELS[term.status]}</dd>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <dt className="font-bold">Estado</dt>
+            <dd>
+              <Badge
+                variant={
+                  term.status === AcademicTermStatus.OPEN ? 'success' : 'secondary'
+                }
+              >
+                {TERM_STATUS_LABELS[term.status]}
+              </Badge>
+            </dd>
           </div>
         </dl>
+      </section>
 
-        <TermEditForm
-          id={termId}
-          code={term.code}
-          enrollmentStart={toDateInputValue(term.enrollmentStart)}
-          enrollmentEnd={toDateInputValue(term.enrollmentEnd)}
-          enrollmentFee={toFeeInputValue(term.enrollmentFee)}
-          status={term.status}
-        />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Editar ciclo</h2>
+        </header>
+        <div className="px-4 py-4">
+          <TermEditForm
+            id={termId}
+            code={term.code}
+            enrollmentStart={toDateInputValue(term.enrollmentStart)}
+            enrollmentEnd={toDateInputValue(term.enrollmentEnd)}
+            enrollmentFee={toFeeInputValue(term.enrollmentFee)}
+            status={term.status}
+          />
+        </div>
+      </section>
 
-      <div className="rounded-xl border border-red-200 bg-white p-6">
-        <h2 className="text-base font-bold text-gray-900">Eliminar ciclo</h2>
-        <DeleteTermForm id={termId} />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Eliminar ciclo</h2>
+        </header>
+        <div className="px-4 py-4">
+          <DeleteTermForm id={termId} />
+        </div>
+      </section>
     </div>
   )
 }

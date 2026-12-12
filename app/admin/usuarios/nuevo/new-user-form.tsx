@@ -3,6 +3,15 @@
 import { useActionState } from 'react'
 
 import { UserRole } from '@/app/generated/prisma/enums'
+import { ROLE_LABELS } from '@/app/lib/role-labels'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@/components/ui/native-select'
 
 import { createUser, type UserActionState } from '../actions'
 
@@ -13,59 +22,54 @@ export function NewUserForm() {
   )
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Correo
-        <input
-          type="email"
-          name="email"
-          required
-          placeholder="nombre@demo"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+    <form action={formAction}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="email">Correo</FieldLabel>
+          <Input
+            id="email"
+            type="email"
+            name="email"
+            required
+            placeholder="nombre@demo"
+          />
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Contraseña (mínimo 8 caracteres)
-        <input
-          type="password"
-          name="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="password">
+            Contraseña (mínimo 8 caracteres)
+          </FieldLabel>
+          <Input
+            id="password"
+            type="password"
+            name="password"
+            required
+            minLength={8}
+            autoComplete="new-password"
+          />
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Rol
-        <select
-          name="role"
-          required
-          defaultValue={UserRole.STUDENT}
-          className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        >
-          {(Object.values(UserRole) as UserRole[]).map((role) => (
-            <option key={role} value={role}>
-              {role}
-            </option>
-          ))}
-        </select>
-      </label>
+        <Field>
+          <FieldLabel htmlFor="role">Rol</FieldLabel>
+          <NativeSelect id="role" name="role" required defaultValue={UserRole.STUDENT}>
+            {(Object.values(UserRole) as UserRole[]).map((role) => (
+              <NativeSelectOption key={role} value={role}>
+                {ROLE_LABELS[role]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
 
-      {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
+        {state?.error !== undefined && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Creando…' : 'Crear usuario'}
-      </button>
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? 'Creando…' : 'Crear usuario'}
+        </Button>
+      </FieldGroup>
     </form>
   )
 }

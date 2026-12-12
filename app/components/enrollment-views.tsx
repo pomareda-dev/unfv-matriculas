@@ -7,12 +7,26 @@ import {
   ENROLLMENT_STATUS_LABELS,
   ENROLLMENT_STATUS_STYLES,
 } from '@/app/lib/matricula-queries'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 /**
  * Vistas compartidas de la matrícula (F5): las usa el estudiante
  * (/estudiante/matricula) y REGISTRAR en la matrícula presencial
  * (/registros/matricula). Server components; tipos estructurales para no
  * acoplar los rows de Prisma.
+ *
+ * Presentación: design system de Sainsbury (docs/DESIGN.md) — estado como
+ * `Badge` con superficie semántica y etiqueta textual, tabla shadcn y el
+ * panel de pago pendiente sobre la superficie de acento.
  */
 
 export type SlotView = { weekday: number; startTime: Date; endTime: Date }
@@ -51,81 +65,82 @@ export function EnrollmentDetail({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-        <span
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-            ENROLLMENT_STATUS_STYLES[enrollment.status]
-          }`}
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <Badge
+          variant="outline"
+          className={ENROLLMENT_STATUS_STYLES[enrollment.status]}
         >
           {ENROLLMENT_STATUS_LABELS[enrollment.status]}
-        </span>
-        <p className="text-sm text-gray-700">
-          Matrícula <span className="font-semibold text-gray-900">{enrollment.code}</span> del
-          ciclo <span className="font-semibold text-gray-900">{enrollment.term.code}</span> ·
+        </Badge>
+        <p className="type-caption text-foreground">
+          Matrícula{' '}
+          <span className="font-semibold">{enrollment.code}</span> del ciclo{' '}
+          <span className="font-semibold">{enrollment.term.code}</span> ·
           importe{' '}
-          <span className="font-semibold text-gray-900">
-            {formatTermFee(enrollment.amount)}
-          </span>
+          <span className="font-semibold">{formatTermFee(enrollment.amount)}</span>
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
-            <tr>
-              <th className="px-4 py-2 font-semibold">Curso</th>
-              <th className="px-4 py-2 font-semibold">Sección</th>
-              <th className="px-4 py-2 font-semibold">Docente</th>
-              <th className="px-4 py-2 font-semibold">Horarios</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <Table className="text-sm">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Curso</TableHead>
+              <TableHead>Sección</TableHead>
+              <TableHead>Docente</TableHead>
+              <TableHead>Horarios</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {enrollment.items.map((item) => (
-              <tr key={item.id.toString()}>
-                <td className="px-4 py-3 text-gray-700">
-                  <span className="font-medium text-gray-900">
+              <TableRow key={item.id.toString()}>
+                <TableCell>
+                  <span className="font-medium">
                     {item.section.course.code}
                   </span>{' '}
                   — {item.section.course.name}
-                </td>
-                <td className="px-4 py-3 font-medium text-gray-900">
-                  {item.section.code}
-                </td>
-                <td className="px-4 py-3 text-gray-700">{item.section.teacher}</td>
-                <td className="px-4 py-3 text-gray-700">
+                </TableCell>
+                <TableCell className="font-medium">{item.section.code}</TableCell>
+                <TableCell>{item.section.teacher}</TableCell>
+                <TableCell>
                   {summarizeSchedule(item.section.scheduleSlots)}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {enrollment.status === EnrollmentStatus.PENDING_PAYMENT && payment !== undefined && (
-        <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-accent px-4 py-3 type-caption text-foreground">
           <p>
             La matrícula está pendiente de pago: la vacante de cada sección queda
             reservada a nombre del estudiante.
           </p>
           <p>
             Código de pago{' '}
-            <span className="font-semibold text-gray-900">{payment.code}</span> · importe a
-            pagar{' '}
-            <span className="font-semibold text-gray-900">{formatTermFee(payment.amount)}</span>
+            <span className="font-mono font-semibold">{payment.code}</span> ·
+            importe a pagar{' '}
+            <span className="font-semibold">{formatTermFee(payment.amount)}</span>
           </p>
-          <p>
-            <Link
-              href={`/banco-demo?codigo=${encodeURIComponent(payment.code)}`}
-              className="font-semibold text-amber-900 underline decoration-amber-400 underline-offset-2 hover:text-amber-700"
-            >
-              Pagar en el banco demo →
-            </Link>
-          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            className="self-start"
+            render={
+              <Link
+                href={`/banco-demo?codigo=${encodeURIComponent(payment.code)}`}
+              />
+            }
+          >
+            Pagar en el banco demo →
+          </Button>
         </div>
       )}
 
       {enrollment.status === EnrollmentStatus.PENDING_PAYMENT && payment === undefined && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-xl border border-border bg-accent px-4 py-3 type-caption text-foreground">
           La matrícula está pendiente de pago: la vacante de cada sección queda
           reservada a nombre del estudiante.
         </p>
@@ -150,38 +165,34 @@ export type SelectedSectionView = {
 /** Resumen de la selección previo a confirmar (RF-06/RF-07). */
 export function SelectedSectionsSummary({ sections }: { sections: SelectedSectionView[] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-      <table className="w-full text-sm">
-        <thead className="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
-          <tr>
-            <th className="px-4 py-2 font-semibold">Curso</th>
-            <th className="px-4 py-2 font-semibold">Sección</th>
-            <th className="px-4 py-2 font-semibold">Docente</th>
-            <th className="px-4 py-2 font-semibold">Créditos</th>
-            <th className="px-4 py-2 font-semibold">Horarios</th>
-            <th className="px-4 py-2 font-semibold">Escuela</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <Table className="text-sm">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Curso</TableHead>
+            <TableHead>Sección</TableHead>
+            <TableHead>Docente</TableHead>
+            <TableHead>Créditos</TableHead>
+            <TableHead>Horarios</TableHead>
+            <TableHead>Escuela</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {sections.map((section) => (
-            <tr key={section.id.toString()}>
-              <td className="px-4 py-3 text-gray-700">
-                <span className="font-medium text-gray-900">{section.course.code}</span>{' '}
-                — {section.course.name}
-              </td>
-              <td className="px-4 py-3 font-medium text-gray-900">{section.code}</td>
-              <td className="px-4 py-3 text-gray-700">{section.teacher}</td>
-              <td className="px-4 py-3 text-gray-700">{section.course.credits}</td>
-              <td className="px-4 py-3 text-gray-700">
-                {summarizeSchedule(section.scheduleSlots)}
-              </td>
-              <td className="px-4 py-3 text-gray-700">
-                {section.course.curriculum.school.name}
-              </td>
-            </tr>
+            <TableRow key={section.id.toString()}>
+              <TableCell>
+                <span className="font-medium">{section.course.code}</span> —{' '}
+                {section.course.name}
+              </TableCell>
+              <TableCell className="font-medium">{section.code}</TableCell>
+              <TableCell>{section.teacher}</TableCell>
+              <TableCell>{section.course.credits}</TableCell>
+              <TableCell>{summarizeSchedule(section.scheduleSlots)}</TableCell>
+              <TableCell>{section.course.curriculum.school.name}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

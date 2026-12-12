@@ -1,10 +1,10 @@
-// Shared validation helpers for the ACADEMIC offer CRUD (F2, RF-04).
-// Pure functions only: no database access, fully unit-testable.
-// Error strings are user-facing, so they are in Spanish by convention.
+// Helpers de validación compartidos por el CRUD de oferta académica de ACADÉMICO (F2, RF-04).
+// Solo funciones puras: sin acceso a base de datos, totalmente testeables por unidad.
+// Los mensajes de error los ve el usuario, así que van en español por convención.
 
 export type WeekdayOption = { value: number; label: string }
 
-// schedule_slot.weekday mapping: 1 = Monday … 7 = Sunday.
+// Mapeo de schedule_slot.weekday: 1 = lunes … 7 = domingo.
 export const WEEKDAYS: WeekdayOption[] = [
   { value: 1, label: 'Lunes' },
   { value: 2, label: 'Martes' },
@@ -19,8 +19,8 @@ export type SlotInput = { weekday: number; start: string; end: string }
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 
-// Parses an ISO date strictly: components must round-trip, so rolled
-// dates like 2026-02-30 are rejected instead of silently overflowing.
+// Parsea una fecha ISO de forma estricta: los componentes deben ida y vuelta,
+// así las fechas corridas como 2026-02-30 se rechazan en vez de desbordarse en silencio.
 function toUtcMs(value: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   if (!match) return null
@@ -44,9 +44,9 @@ function toMinutes(time: string): number {
   return Number(hours) * 60 + Number(minutes)
 }
 
-// Validates a section's schedule slots: each slot needs a valid weekday and
-// time range, and no two slots of the same section may overlap on one day.
-// Returns a Spanish error message, or null when every slot is valid.
+// Valida los horarios de una sección: cada slot necesita un día de la semana y
+// un rango de horas válidos, y dos slots de la misma sección no pueden solaparse
+// en un mismo día. Devuelve un mensaje de error en español, o null si todo es válido.
 export function validateScheduleSlots(slots: SlotInput[]): string | null {
   for (const slot of slots) {
     if (!Number.isInteger(slot.weekday) || slot.weekday < 1 || slot.weekday > 7) {
@@ -77,8 +77,8 @@ export function validateScheduleSlots(slots: SlotInput[]): string | null {
   return null
 }
 
-// Validates an academic term's enrollment window (RN-03 dates).
-// A same-day window is valid; start after end is not.
+// Valida la ventana de matrícula de un ciclo académico (fechas de RN-03).
+// Una ventana del mismo día es válida; inicio posterior al fin no lo es.
 export function validateTermDates(start: string, end: string): string | null {
   const startMs = toUtcMs(start)
   const endMs = toUtcMs(end)
@@ -91,9 +91,9 @@ export function validateTermDates(start: string, end: string): string | null {
   return null
 }
 
-// adjacency maps courseId -> list of prerequisite courseIds ("requires" edges).
-// Would adding courseId -> prerequisiteCourseId close a directed cycle?
-// A cycle exists when courseId is already reachable from prerequisiteCourseId.
+// adjacency mapea courseId -> lista de courseId prerrequisitos (aristas «requiere»).
+// ¿Agregar courseId -> prerequisiteCourseId cerraría un ciclo dirigido?
+// Hay ciclo cuando courseId ya es alcanzable desde prerequisiteCourseId.
 export function createsPrerequisiteCycle(
   adjacency: Record<number, number[]>,
   courseId: number,

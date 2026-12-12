@@ -16,14 +16,14 @@ function parseRole(value: FormDataEntryValue | null): UserRole | null {
   return value as UserRole
 }
 
-/** Manageable accounts keep a minimum password length for the demo. */
+/** Las cuentas administrables guardan una longitud mínima de contraseña para la demo. */
 const MIN_PASSWORD_LENGTH = 8
 
 export type UserActionState = { error: string } | null
 
 /**
- * Create a system user (RF-12): a Supabase Auth account plus its app_user
- * row with the assigned role. Caller must be ADMIN.
+ * Crea un usuario del sistema (RF-12): una cuenta de Supabase Auth más su
+ * fila app_user con el rol asignado. Quien llama debe ser ADMIN.
  */
 export async function createUser(
   _prevState: UserActionState,
@@ -36,13 +36,13 @@ export async function createUser(
   const role = parseRole(formData.get('role'))
 
   if (email === '' || !email.includes('@')) {
-    return { error: 'Ingresá un correo válido.' }
+    return { error: 'Ingresa un correo válido.' }
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
     return { error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.` }
   }
   if (role === null) {
-    return { error: 'Elegí un rol válido.' }
+    return { error: 'Elige un rol válido.' }
   }
 
   const existing = await prisma.appUser.findUnique({ where: { email } })
@@ -67,7 +67,7 @@ export async function createUser(
     })
     appUserId = Number(appUser.id)
   } catch {
-    // Roll back the auth account: app_user is the source of truth.
+    // Revierte la cuenta de auth: app_user es la fuente de verdad.
     await supabase.auth.admin.deleteUser(data.user.id)
     return { error: 'No se pudo registrar el usuario en el sistema.' }
   }
@@ -77,8 +77,8 @@ export async function createUser(
 }
 
 /**
- * Update a user's role and active flag (RF-12). Admins cannot edit their
- * own account here, so the demo cannot lock itself out.
+ * Actualiza el rol y el estado activo de un usuario (RF-12). Un administrador
+ * no puede editar su propia cuenta, así la demo no se queda sin acceso.
  */
 export async function updateUser(
   _prevState: UserActionState,
@@ -94,13 +94,13 @@ export async function updateUser(
     return { error: 'Usuario inválido.' }
   }
   if (role === null) {
-    return { error: 'Elegí un rol válido.' }
+    return { error: 'Elige un rol válido.' }
   }
 
   if (id === session.id) {
     return {
       error:
-        'No podés modificar tu propia cuenta (rol o estado) para evitar quedar fuera del sistema.',
+        'No puedes modificar tu propia cuenta (rol o estado) para evitar quedar fuera del sistema.',
     }
   }
 

@@ -36,7 +36,7 @@ const CLOUD_KEY = process.env.CLOUD_SERVICE_ROLE_KEY
 if (CLOUD_URL === undefined || CLOUD_URL === '' ||
     CLOUD_KEY === undefined || CLOUD_KEY === '') {
   fail(
-    'Faltan CLOUD_SUPABASE_URL o CLOUD_SERVICE_ROLE_KEY. Obtenelos en ' +
+    'Faltan CLOUD_SUPABASE_URL o CLOUD_SERVICE_ROLE_KEY. Obtén los valores en ' +
       'Supabase Dashboard → Project Settings → API y agregalos a .env.',
   )
 }

@@ -22,7 +22,7 @@ const LIST_PATH = '/registros/estudiantes'
 
 export type StudentActionState = { error: string } | null
 
-/** Serializable school option: BigInt ids travel as strings to the client. */
+/** Escuela serializable: los ids BigInt viajan como texto al cliente. */
 export type SchoolOption = { id: string; name: string; facultyName: string }
 
 function parseId(value: FormDataEntryValue | null): number | null {
@@ -32,10 +32,10 @@ function parseId(value: FormDataEntryValue | null): number | null {
 }
 
 /**
- * Create a student (RF-02, S4): the Supabase Auth account (role STUDENT) and
- * the app_user row are created together with the student. Any failure after
- * the auth account exists rolls it back, so no orphan login survives.
- * Caller must be REGISTRAR.
+ * Alta de estudiante (RF-02, S4): la cuenta de Supabase Auth (rol STUDENT) y
+ * la fila app_user se crean junto con el estudiante. Cualquier fallo después
+ * de crear la cuenta de auth la revierte, así no queda un acceso huérfano.
+ * Quien llama debe ser REGISTRAR.
  */
 export async function createStudent(
   _prevState: StudentActionState,
@@ -57,7 +57,7 @@ export async function createStudent(
   const lastNameError = validateLastName(lastName)
   if (lastNameError !== null) return { error: lastNameError }
   if (schoolId === null) {
-    return { error: 'Seleccioná una escuela.' }
+    return { error: 'Selecciona una escuela.' }
   }
   const emailError = validateEmail(email)
   if (emailError !== null) return { error: emailError }
@@ -68,7 +68,7 @@ export async function createStudent(
     where: { id: BigInt(schoolId) },
   })
   if (school === null) {
-    return { error: 'Seleccioná una escuela.' }
+    return { error: 'Selecciona una escuela.' }
   }
 
   const existingCode = await prisma.student.findUnique({ where: { studentCode } })
@@ -98,7 +98,7 @@ export async function createStudent(
     })
     appUserId = appUser.id
   } catch {
-    // Roll back the auth account: app_user is the source of truth.
+    // Revierte la cuenta de auth: app_user es la fuente de verdad.
     await supabase.auth.admin.deleteUser(authUserId)
     return { error: 'No se pudo registrar el usuario del estudiante.' }
   }
@@ -116,10 +116,10 @@ export async function createStudent(
     })
     studentId = student.id
   } catch {
-    // Roll back everything created above: no half-registered student remains.
+    // Revierte todo lo creado arriba: no queda un estudiante a medio registrar.
     await prisma.appUser.delete({ where: { id: appUserId } })
     await supabase.auth.admin.deleteUser(authUserId)
-    return { error: 'No se pudo registrar el estudiante. Intentá nuevamente.' }
+    return { error: 'No se pudo registrar el estudiante. Intenta nuevamente.' }
   }
 
   revalidatePath(LIST_PATH)
@@ -127,9 +127,9 @@ export async function createStudent(
 }
 
 /**
- * Update a student's names and school (RF-03). student_code and email are
- * immutable once registered (S5), so they are never read from the form.
- * Caller must be REGISTRAR.
+ * Actualiza nombres y escuela del estudiante (RF-03). El código y el correo
+ * son inmutables una vez registrados (S5), por eso nunca se leen del
+ * formulario. Quien llama debe ser REGISTRAR.
  */
 export async function updateStudent(
   _prevState: StudentActionState,
@@ -150,7 +150,7 @@ export async function updateStudent(
   const lastNameError = validateLastName(lastName)
   if (lastNameError !== null) return { error: lastNameError }
   if (schoolId === null) {
-    return { error: 'Seleccioná una escuela.' }
+    return { error: 'Selecciona una escuela.' }
   }
 
   const student = await prisma.student.findUnique({ where: { id: BigInt(id) } })
@@ -162,7 +162,7 @@ export async function updateStudent(
     where: { id: BigInt(schoolId) },
   })
   if (school === null) {
-    return { error: 'Seleccioná una escuela.' }
+    return { error: 'Selecciona una escuela.' }
   }
 
   await prisma.student.update({
@@ -176,9 +176,9 @@ export async function updateStudent(
 }
 
 /**
- * Toggle a student's status (RF-03, RN-04). This is the soft "baja": students
- * are never deleted physically, only disabled.
- * Caller must be REGISTRAR.
+ * Cambia el estado del estudiante (RF-03, RN-04). Es la baja lógica: los
+ * estudiantes nunca se borran físicamente, solo se inhabilitan.
+ * Quien llama debe ser REGISTRAR.
  */
 export async function setStudentStatus(
   _prevState: StudentActionState,
@@ -193,7 +193,7 @@ export async function setStudentStatus(
     return { error: 'Estudiante inválido.' }
   }
   if (status === null) {
-    return { error: 'Elegí un estado válido.' }
+    return { error: 'Elige un estado válido.' }
   }
 
   const student = await prisma.student.findUnique({ where: { id: BigInt(id) } })

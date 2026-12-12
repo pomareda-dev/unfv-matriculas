@@ -35,48 +35,71 @@ export default async function PlanDetallePage({
   const courseCount = curriculum._count.courses
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/planes" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver
-      </Link>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/planes"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a planes
+        </Link>
+        <h1 className="type-display-3">{curriculum.name}</h1>
+        <p className="type-caption text-muted-foreground">
+          Código {curriculum.code} · {curriculum.school.name} · {courseCount}{' '}
+          {courseCount === 1 ? 'curso' : 'cursos'}
+        </p>
+      </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">{curriculum.name}</h1>
-        <dl className="mt-4 flex flex-col gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Código:</dt>
-            <dd className="text-gray-900">{curriculum.code}</dd>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos del plan</h2>
+        </header>
+        <dl className="grid gap-x-6 gap-y-2 px-4 py-4 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Código</dt>
+            <dd className="text-muted-foreground">{curriculum.code}</dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Escuela:</dt>
-            <dd className="text-gray-900">
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Escuela</dt>
+            <dd className="text-muted-foreground">
               {curriculum.school.name} — {curriculum.school.faculty.name}
             </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="font-medium text-gray-700">Cursos:</dt>
-            <dd className="text-gray-900">{courseCount}</dd>
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="font-bold">Cursos</dt>
+            <dd className="text-muted-foreground">{courseCount}</dd>
           </div>
         </dl>
+      </section>
 
-        <PlanEditForm
-          id={curriculumId.toString()}
-          schoolId={curriculum.schoolId.toString()}
-          code={curriculum.code}
-          name={curriculum.name}
-          schools={schools}
-        />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Editar plan</h2>
+        </header>
+        <div className="px-4 py-4">
+          <PlanEditForm
+            id={curriculumId.toString()}
+            schoolId={curriculum.schoolId.toString()}
+            code={curriculum.code}
+            name={curriculum.name}
+            schools={schools}
+          />
+        </div>
+      </section>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h2 className="text-lg font-bold text-gray-900">Eliminar plan</h2>
-        <p className="mt-1 text-sm text-gray-500">
-          {courseCount > 0
-            ? `Este plan tiene ${courseCount} curso(s) asociado(s): no se puede eliminar mientras existan.`
-            : 'El plan no tiene cursos asociados y se puede eliminar.'}
-        </p>
-        <PlanDeleteForm id={curriculumId.toString()} />
-      </div>
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Eliminar plan</h2>
+        </header>
+        <div className="flex flex-col gap-4 px-4 py-4">
+          <p className="type-body text-muted-foreground">
+            {courseCount > 0
+              ? `Este plan tiene ${courseCount} curso(s) asociado(s): no se puede eliminar mientras existan.`
+              : 'El plan no tiene cursos asociados y se puede eliminar.'}
+          </p>
+          <PlanDeleteForm id={curriculumId.toString()} />
+        </div>
+      </section>
     </div>
   )
 }

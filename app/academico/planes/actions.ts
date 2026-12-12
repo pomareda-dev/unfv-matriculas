@@ -13,14 +13,14 @@ const NAME_MAX_LENGTH = 100
 
 export type CurriculumActionState = { error: string } | null
 
-/** Serializable school option: BigInt ids travel as strings to the client. */
+/** Opción de escuela serializable: los ids BigInt viajan como texto hacia el cliente. */
 export type SchoolOption = { id: string; name: string; facultyName: string }
 
 type CurriculumInput = { schoolId: number; code: string; name: string }
 
 /**
- * Normalizes and validates the plan fields shared by create and update.
- * Returns the parsed values or a Spanish error for the form.
+ * Normaliza y valida los campos del plan compartidos por alta y edición.
+ * Devuelve los valores parseados o un error en español para el formulario.
  */
 function parseCurriculumInput(
   formData: FormData,
@@ -50,7 +50,7 @@ function parseCurriculumInput(
 }
 
 /**
- * Create a curriculum (RF-04). Caller must be ACADEMIC.
+ * Crea un plan de estudios (RF-04). Quien llama debe ser ACADEMIC.
  */
 export async function createCurriculum(
   _prevState: CurriculumActionState,
@@ -83,8 +83,8 @@ export async function createCurriculum(
 }
 
 /**
- * Update a curriculum's school, code and name (RF-04). Caller must be
- * ACADEMIC; the unique code may be kept by the plan itself.
+ * Actualiza la escuela, el código y el nombre de un plan de estudios (RF-04).
+ * Quien llama debe ser ACADEMIC; el código único puede conservarlo el propio plan.
  */
 export async function updateCurriculum(
   _prevState: CurriculumActionState,
@@ -130,9 +130,9 @@ export async function updateCurriculum(
 }
 
 /**
- * Delete a curriculum (S5: dependents block the deletion with a friendly
- * Spanish message instead of a raw foreign-key error). Caller must be
- * ACADEMIC.
+ * Elimina un plan de estudios (S5: las dependencias bloquean el borrado con un
+ * mensaje amable en español en vez de un error crudo de clave foránea).
+ * Quien llama debe ser ACADEMIC.
  */
 export async function deleteCurriculum(
   _prevState: CurriculumActionState,

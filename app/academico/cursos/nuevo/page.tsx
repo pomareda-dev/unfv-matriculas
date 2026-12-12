@@ -15,25 +15,35 @@ export default async function NuevoCursoPage() {
   const options = await loadCourseFormOptions(null)
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/cursos" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a cursos
-      </Link>
-
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">Nuevo curso</h1>
-        <p className="mt-1 text-sm text-gray-500">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/cursos"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a cursos
+        </Link>
+        <h1 className="type-display-3">Nuevo curso</h1>
+        <p className="type-caption text-muted-foreground">
           Registra un curso dentro de un plan de estudios y marca los
           prerrequisitos que debe aprobar el estudiante antes de llevarlo.
         </p>
-        <CourseForm
-          action={createCourse}
-          plans={options.plans}
-          courseGroups={options.courseGroups}
-          submitLabel="Crear curso"
-          pendingLabel="Creando…"
-        />
       </div>
+
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos del curso</h2>
+        </header>
+        <div className="px-4 py-4">
+          <CourseForm
+            action={createCourse}
+            plans={options.plans}
+            courseGroups={options.courseGroups}
+            submitLabel="Crear curso"
+            pendingLabel="Creando…"
+          />
+        </div>
+      </section>
     </div>
   )
 }

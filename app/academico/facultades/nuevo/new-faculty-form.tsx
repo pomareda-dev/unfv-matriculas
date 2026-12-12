@@ -2,6 +2,16 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+
 import { createFaculty, type FacultyActionState } from '../actions'
 
 export function NewFacultyForm() {
@@ -11,44 +21,46 @@ export function NewFacultyForm() {
   )
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Código
-        <input
-          type="text"
-          name="code"
-          required
-          maxLength={20}
-          placeholder="FIEI"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+    <form action={formAction}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="faculty-code">Código</FieldLabel>
+          <Input
+            id="faculty-code"
+            type="text"
+            name="code"
+            required
+            maxLength={20}
+            placeholder="FIEI"
+          />
+          <FieldDescription>Hasta 20 caracteres, sin espacios.</FieldDescription>
+        </Field>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Nombre
-        <input
-          type="text"
-          name="name"
-          required
-          maxLength={100}
-          placeholder="Facultad de Ingeniería Electrónica e Informática"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-gray-900 outline-none focus:border-blue-500"
-        />
-      </label>
+        <Field>
+          <FieldLabel htmlFor="faculty-name">Nombre</FieldLabel>
+          <Input
+            id="faculty-name"
+            type="text"
+            name="name"
+            required
+            maxLength={100}
+            placeholder="Facultad de Ingeniería Electrónica e Informática"
+          />
+          <FieldDescription>
+            Nombre completo de la facultad, hasta 100 caracteres.
+          </FieldDescription>
+        </Field>
 
-      {state?.error !== undefined && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
+        {state?.error !== undefined && (
+          <Alert variant="destructive">
+            <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
-        {pending ? 'Creando…' : 'Crear facultad'}
-      </button>
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Creando…' : 'Crear facultad'}
+        </Button>
+      </FieldGroup>
     </form>
   )
 }

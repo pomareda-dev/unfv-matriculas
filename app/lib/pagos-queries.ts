@@ -17,10 +17,15 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   [PaymentStatus.REJECTED]: 'Rechazado',
 }
 
+/**
+ * Clases del estado de pago sobre un `Badge` (docs/DESIGN.md):
+ * superficies semánticas con etiqueta textual, nunca solo color.
+ */
 export const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
-  [PaymentStatus.PENDING]: 'bg-amber-50 text-amber-700 border-amber-200',
-  [PaymentStatus.VALIDATED]: 'bg-green-50 text-green-700 border-green-200',
-  [PaymentStatus.REJECTED]: 'bg-red-50 text-red-700 border-red-200',
+  [PaymentStatus.PENDING]: 'border-border bg-muted text-foreground',
+  [PaymentStatus.VALIDATED]: 'border-transparent bg-success-surface text-success',
+  [PaymentStatus.REJECTED]:
+    'border-destructive/40 bg-destructive/10 text-destructive',
 }
 
 /** Filtros del listado de /tesoreria (S4). */

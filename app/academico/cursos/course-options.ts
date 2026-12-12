@@ -8,9 +8,9 @@ import type {
 } from './course-form-types'
 
 /**
- * Serializable option data for the course form. BigInt ids are converted to
- * numbers here because they never cross the server/client boundary.
- * `excludeCourseId` drops the edited course from its own prerequisite options.
+ * Datos de opción serializables para el formulario de curso. Los ids BigInt se
+ * convierten a números aquí porque nunca cruzan el límite servidor/cliente.
+ * `excludeCourseId` saca el curso editado de sus propias opciones de prerrequisito.
  */
 export async function loadCourseFormOptions(
   excludeCourseId: number | null,

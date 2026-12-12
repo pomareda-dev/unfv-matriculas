@@ -1,7 +1,13 @@
 import Link from 'next/link'
 
+import { ArrowLeft, CheckCircle, Warning } from '@phosphor-icons/react/dist/ssr'
+
 import { TERM_STATUS_LABELS, formatTermDate, formatTermFee } from '@/app/academico/ciclos/term-format'
-import { EnrollmentDetail, SelectedSectionsSummary, type ActivePaymentView } from '@/app/components/enrollment-views'
+import {
+  EnrollmentDetail,
+  SelectedSectionsSummary,
+  type ActivePaymentView,
+} from '@/app/components/enrollment-views'
 import { TermOffer } from '@/app/components/term-offer'
 import { StudentStatus } from '@/app/generated/prisma/enums'
 import { prisma } from '@/app/lib/db'
@@ -13,8 +19,19 @@ import {
 import { readSelectedSectionIds } from '@/app/lib/matricula'
 import { ensureActivePayment } from '@/app/lib/pagos'
 import { getOfferTerms, getTermOffer, resolveDefaultTerm } from '@/app/lib/oferta'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty'
 
 import { ConfirmPresencialForm } from './confirm-form'
+import { OfferFilterForm, type OfferFilterOption } from './offer-filter-form'
+import { SearchStudentForm } from './search-form'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,35 +41,11 @@ function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
 }
 
-/** Positive integer id from a query param; null when absent or garbage. */
+/** Id entero positivo desde un query param; null si falta o no sirve. */
 function parseId(value: string | undefined): bigint | null {
   if (value === undefined || !/^\d+$/.test(value)) return null
   return BigInt(value)
 }
-
-const SEARCH_FORM = (
-  <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-4">
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium text-gray-700">Código de estudiante</span>
-      <input
-        type="text"
-        name="codigo"
-        required
-        inputMode="numeric"
-        pattern="\d{6,12}"
-        maxLength={12}
-        placeholder="20230045"
-        className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
-      />
-    </label>
-    <button
-      type="submit"
-      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
-    >
-      Buscar
-    </button>
-  </form>
-)
 
 export default async function MatriculaPresencialPage({
   searchParams,
@@ -65,14 +58,16 @@ export default async function MatriculaPresencialPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-bold text-gray-900">Matrícula presencial</h1>
-      <p className="text-sm text-gray-600">
-        Registrá la matrícula a nombre de un estudiante: el flujo es el mismo
-        que usa el estudiante desde su cuenta, con las mismas validaciones.
-      </p>
+      <header className="flex flex-col gap-2">
+        <h1 className="type-display-2">Matrícula presencial</h1>
+        <p className="type-caption text-muted-foreground">
+          Registra la matrícula a nombre de un estudiante: el flujo es el mismo
+          que usa el estudiante desde su cuenta, con las mismas validaciones.
+        </p>
+      </header>
 
       {codeParam === undefined ? (
-        SEARCH_FORM
+        <SearchStudentForm />
       ) : (
         <StudentFlow codeParam={codeParam} params={params} success={success} />
       )}
@@ -94,11 +89,14 @@ async function StudentFlow({
   if (student === null) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          No hay ningún estudiante con el código <span className="font-semibold">{codeParam}</span>.
-          Revisá el código o dalo de alta antes de matricular.
-        </p>
-        {SEARCH_FORM}
+        <Alert variant="destructive">
+          <AlertDescription>
+            No hay ningún estudiante con el código{' '}
+            <span className="font-semibold">{codeParam}</span>. Revisa el código
+            o dalo de alta antes de matricular.
+          </AlertDescription>
+        </Alert>
+        <SearchStudentForm defaultCode={codeParam} />
       </div>
     )
   }
@@ -112,19 +110,26 @@ async function StudentFlow({
 
   if (selectedTerm === null) {
     return (
-      <p className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">
-        Todavía no hay un ciclo con oferta académica. Volvé a consultar cuando
-        Académico publique secciones.
-      </p>
+      <Empty className="rounded-xl border border-dashed border-border bg-card">
+        <EmptyHeader>
+          <EmptyTitle>Todavía no hay un ciclo con oferta académica</EmptyTitle>
+          <EmptyDescription>
+            Vuelve a consultar cuando el área académica publique secciones.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 
   return (
     <div className="flex flex-col gap-6">
       {success && (
-        <p className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-          La matrícula quedó registrada y está pendiente de pago.
-        </p>
+        <Alert className="border-success-surface bg-success-surface text-success">
+          <CheckCircle aria-hidden="true" />
+          <AlertDescription className="font-medium text-success">
+            La matrícula quedó registrada y está pendiente de pago.
+          </AlertDescription>
+        </Alert>
       )}
 
       <StudentCard student={student} />
@@ -147,23 +152,20 @@ function StudentCard({
   student: NonNullable<Awaited<ReturnType<typeof getStudentByCode>>>
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-      <p className="text-sm text-gray-700">
-        <span className="font-semibold text-gray-900">{student.studentCode}</span>{' '}
-        — {student.firstName} {student.lastName} ·{' '}
-        <span className="text-gray-500">{student.school.name}</span>
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+      <p className="type-body text-muted-foreground">
+        <span className="font-mono font-medium text-foreground">
+          {student.studentCode}
+        </span>{' '}
+        — {student.firstName} {student.lastName} · {student.school.name}
       </p>
-      <span
-        className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-          student.status === StudentStatus.ENABLED
-            ? 'bg-green-50 text-green-700 border-green-200'
-            : 'bg-red-50 text-red-700 border-red-200'
-        }`}
+      <Badge
+        variant={student.status === StudentStatus.ENABLED ? 'success' : 'secondary'}
       >
         {student.status === StudentStatus.ENABLED ? 'Habilitado' : 'Inhabilitado'}
-      </span>
+      </Badge>
       {student.status === StudentStatus.DISABLED && (
-        <p className="text-xs text-red-600">
+        <p className="type-caption text-destructive">
           La matrícula será rechazada mientras el estudiante esté inhabilitado.
         </p>
       )}
@@ -191,7 +193,7 @@ async function ExistingOrOffer({
 
   if (existing !== null) {
     // F6 (S1): el pago activo se muestra también en la vista presencial,
-    // para que Registraduría pueda indicarle el código al estudiante.
+    // para que Registros pueda indicarle el código al estudiante.
     let payment: ActivePaymentView | undefined
     if (existing.status === 'PENDING_PAYMENT') {
       const active = await ensureActivePayment(existing.id)
@@ -201,10 +203,12 @@ async function ExistingOrOffer({
     }
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
-          El estudiante ya tiene una matrícula en este ciclo, así que una nueva
-          quedó bloqueada.
-        </p>
+        <Alert className="border-border bg-card">
+          <AlertDescription>
+            El estudiante ya tiene una matrícula en este ciclo, así que una
+            nueva quedó bloqueada.
+          </AlertDescription>
+        </Alert>
         <EnrollmentDetail enrollment={existing} payment={payment} />
       </div>
     )
@@ -263,49 +267,25 @@ async function OfferStep({
   const selectedSchoolValue =
     schoolFilter !== null ? schoolFilter.toString() : 'todas'
 
+  const schoolOptions: OfferFilterOption[] = schools.map((school) => ({
+    value: school.id.toString(),
+    label: school.name,
+  }))
+
+  const termOptions: OfferFilterOption[] = terms.map((t) => ({
+    value: t.id.toString(),
+    label: `${t.code} — ${TERM_STATUS_LABELS[t.status]}`,
+  }))
+
   return (
     <div className="flex flex-col gap-4">
-      <form
-        method="get"
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-4"
-      >
-        <input type="hidden" name="codigo" value={studentCode} />
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-700">Escuela</span>
-          <select
-            name="escuela"
-            defaultValue={selectedSchoolValue}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
-          >
-            <option value="todas">Todas las escuelas</option>
-            {schools.map((school) => (
-              <option key={school.id.toString()} value={school.id.toString()}>
-                {school.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-gray-700">Ciclo</span>
-          <select
-            name="ciclo"
-            defaultValue={term.id.toString()}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
-          >
-            {terms.map((t) => (
-              <option key={t.id.toString()} value={t.id.toString()}>
-                {t.code} — {TERM_STATUS_LABELS[t.status]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="submit"
-          className="rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-900"
-        >
-          Filtrar
-        </button>
-      </form>
+      <OfferFilterForm
+        studentCode={studentCode}
+        schools={schoolOptions}
+        terms={termOptions}
+        selectedSchool={selectedSchoolValue}
+        selectedTerm={term.id.toString()}
+      />
 
       <form
         method="get"
@@ -315,12 +295,9 @@ async function OfferStep({
         <input type="hidden" name="codigo" value={studentCode} />
         <input type="hidden" name="ciclo" value={term.id.toString()} />
         <TermOffer sections={sections} selectable />
-        <button
-          type="submit"
-          className="self-start rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
+        <Button type="submit" size="lg" className="self-start">
           Continuar con esta selección
-        </button>
+        </Button>
       </form>
     </div>
   )
@@ -344,39 +321,59 @@ async function SelectionSummary({
 
   if (sections.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">
-        Las secciones marcadas ya no están disponibles en este ciclo.{' '}
-        <Link
-          href={`/registros/matricula?codigo=${encodeURIComponent(studentCode)}`}
-          className="font-medium text-blue-600 hover:text-blue-700"
-        >
-          Volvé a armar la selección.
-        </Link>
-      </p>
+      <Empty className="rounded-xl border border-dashed border-border bg-card">
+        <EmptyHeader>
+          <EmptyTitle>
+            Las secciones marcadas ya no están disponibles en este ciclo
+          </EmptyTitle>
+          <EmptyDescription>
+            <Link
+              href={`/registros/matricula?codigo=${encodeURIComponent(studentCode)}`}
+              className="font-medium underline underline-offset-4"
+            >
+              Vuelve a armar la selección
+            </Link>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 
   return (
     <div className="flex flex-col gap-4">
       {dropped && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Algunas secciones marcadas no pertenecen a este ciclo y fueron
-          descartadas del resumen.
-        </p>
+        <Alert className="border-border bg-card">
+          <Warning aria-hidden="true" />
+          <AlertDescription>
+            Algunas secciones marcadas no pertenecen a este ciclo y fueron
+            descartadas del resumen.
+          </AlertDescription>
+        </Alert>
       )}
 
       <SelectedSectionsSummary sections={sections} />
 
-      <p className="text-sm text-gray-600">
-        Importe de la matrícula del ciclo{' '}
-        <span className="font-semibold text-gray-900">{term.code}</span> (
-        {TERM_STATUS_LABELS[term.status]}, del {formatTermDate(term.enrollmentStart)} al{' '}
-        {formatTermDate(term.enrollmentEnd)}):{' '}
-        <span className="font-semibold text-gray-900">
-          {formatTermFee(term.enrollmentFee)}
-        </span>
-        . El monto se fija al registrar la matrícula.
-      </p>
+      <section
+        aria-labelledby="importe-matricula"
+        className="flex flex-col gap-2 rounded-xl border border-border bg-accent px-4 py-3"
+      >
+        <h2
+          id="importe-matricula"
+          className="type-caption font-semibold uppercase tracking-wide text-muted-foreground"
+        >
+          Importe de la matrícula
+        </h2>
+        <p className="type-body text-foreground">
+          Ciclo <span className="font-mono font-medium">{term.code}</span> (
+          {TERM_STATUS_LABELS[term.status]}, del{' '}
+          {formatTermDate(term.enrollmentStart)} al{' '}
+          {formatTermDate(term.enrollmentEnd)}):{' '}
+          <span className="font-bold">{formatTermFee(term.enrollmentFee)}</span>.
+        </p>
+        <p className="type-caption text-muted-foreground">
+          El monto se fija al registrar la matrícula.
+        </p>
+      </section>
 
       <ConfirmPresencialForm
         studentCode={studentCode}
@@ -386,9 +383,10 @@ async function SelectionSummary({
 
       <Link
         href={`/registros/matricula?codigo=${encodeURIComponent(studentCode)}`}
-        className="text-sm font-medium text-gray-500 transition hover:text-gray-700"
+        className="inline-flex w-fit items-center gap-2 type-caption text-muted-foreground hover:text-foreground"
       >
-        ← Cambiar la selección
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        Cambiar la selección
       </Link>
     </div>
   )

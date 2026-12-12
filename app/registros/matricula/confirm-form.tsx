@@ -2,11 +2,14 @@
 
 import { useActionState } from 'react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+
 import { registerEnrollmentPresencial, type PresencialActionState } from './actions'
 
 /**
  * Confirmación presencial (RF-07): la selección viaja oculta y el servidor
- * revalida TODO en la transacción (RN-03..08) a nombre del estudiante
+ * revalida todo en la transacción (RN-03..08) a nombre del estudiante
  * buscado por código.
  */
 export function ConfirmPresencialForm({
@@ -32,22 +35,18 @@ export function ConfirmPresencialForm({
       ))}
 
       {state !== null && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {state.error}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{state.error}</AlertDescription>
+        </Alert>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" disabled={pending} className="self-start">
         {pending ? 'Registrando…' : 'Confirmar matrícula'}
-      </button>
-      <p className="text-xs text-gray-500">
-        Al confirmar se validan periodo, habilitación, prerrequisitos,
-        vacantes y cruces de horario en una sola transacción, a nombre del
-        estudiante buscado.
+      </Button>
+      <p className="type-caption text-muted-foreground">
+        Al confirmar se validan periodo, habilitación, prerrequisitos, vacantes
+        y cruces de horario en una sola transacción, a nombre del estudiante
+        buscado.
       </p>
     </form>
   )

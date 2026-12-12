@@ -20,7 +20,7 @@
 el cliente de navegador/servidor y mantiene la sesión en cookies httpOnly. Un middleware
 refresca la sesión en cada request.
 
-**Autorización (qué podés):** tabla `app_user` vincula `auth_user_id` (uuid de Supabase)
+**Autorización (qué puedes):** tabla `app_user` vincula `auth_user_id` (uuid de Supabase)
 con el `role` del sistema. Patrón:
 
 1. Middleware: si no hay sesión → redirige a `/login`; si la hay, refresca y pasa.

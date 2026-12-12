@@ -14,19 +14,32 @@ export default async function NuevaSeccionPage() {
   const { courseOptions, termOptions } = await loadSectionOptions()
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link href="/academico/secciones" className="text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a secciones
-      </Link>
-
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-gray-900">Nueva sección</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Registra una sección de un curso en un ciclo, con su docente,
-          vacantes y horarios.
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/academico/secciones"
+          className="type-caption text-muted-foreground hover:text-foreground"
+        >
+          ← Volver a secciones
+        </Link>
+        <h1 className="type-display-3">Nueva sección</h1>
+        <p className="type-caption text-muted-foreground">
+          Registra una sección de un curso en un ciclo, con su docente, vacantes
+          y horarios.
         </p>
-        <NewSectionForm courseOptions={courseOptions} termOptions={termOptions} />
       </div>
+
+      <section className="rounded-xl border border-border bg-card">
+        <header className="border-b border-border bg-muted px-4 py-3">
+          <h2 className="type-label">Datos de la sección</h2>
+        </header>
+        <div className="px-4 py-4">
+          <NewSectionForm
+            courseOptions={courseOptions}
+            termOptions={termOptions}
+          />
+        </div>
+      </section>
     </div>
   )
 }

@@ -6,22 +6,22 @@ export const TERM_STATUS_LABELS: Record<AcademicTermStatus, string> = {
   [AcademicTermStatus.CLOSED]: 'Cerrado',
 }
 
-/** YYYY-MM-DD for <input type="date">: @db.Date reads back as UTC midnight. */
+/** YYYY-MM-DD para <input type="date">: @db.Date vuelve como medianoche UTC. */
 export function toDateInputValue(value: Date): string {
   return value.toISOString().slice(0, 10)
 }
 
-/** dd/mm/yyyy for display. */
+/** dd/mm/yyyy para mostrar. */
 export function formatTermDate(value: Date): string {
   return toDateInputValue(value).split('-').reverse().join('/')
 }
 
-/** Plain "350.00" for the fee input; Decimal columns are decimal.js values. */
+/** «350.00» simple para el campo de importe; las columnas Decimal son valores de decimal.js. */
 export function toFeeInputValue(value: { toString(): string }): string {
   return Number(value.toString()).toFixed(2)
 }
 
-/** "S/ 350.00" for the list and detail views. */
+/** «S/ 350.00» para las vistas de listado y detalle. */
 export function formatTermFee(value: { toString(): string }): string {
   return `S/ ${toFeeInputValue(value)}`
 }

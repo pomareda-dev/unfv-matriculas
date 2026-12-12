@@ -8,14 +8,20 @@ RF-05) completadas y mergeadas en `main`**; **F5 (matrícula con
 validaciones, RF-06/07) completada en la rama `feat/f5-matricula`**:
 selección de secciones con registro en una sola transacción (`FOR UPDATE`
 por sección, RN-03..RN-08) desde la cuenta del estudiante y en la matrícula
-presencial de Registraduría, con tests de integración contra una base
+presencial de Registros, con tests de integración contra una base
 dedicada (incluido el test concurrente de la última vacante). **F6 (pagos
 y banco demo, RF-08/09/10) completada en la rama `feat/f6-pagos`**:
 código de pago con reintentos, webhook del banco demo firmado con HMAC y
 `/tesoreria` para supervisar los pagos. **F7 (estado y ficha, RF-11)
 completada en la rama `feat/f7-estado-ficha`**: dashboard del estudiante
-con timeline y ficha de matrícula imprimible. Resta F8 (despliegue) del
-[plan de implementación](docs/planificacion/04-plan-implementacion.md).
+con timeline y ficha de matrícula imprimible. **F8 (despliegue y pulido)
+completada en la rama `feat/f8-despliegue-pulido`**: rediseño completo de
+la UI con shadcn/ui y el [design system de
+Sainsbury's](docs/DESIGN.md), textos en español neutro, chequeo responsive
+por rol (`scripts/check-responsive.mjs`) y demo desplegada en
+<https://unfv-matriculas.vercel.app> (Supabase prod + Vercel, smoke test
+del flujo completo en `scripts/smoke-test.mjs`), según el [plan de
+implementación](docs/planificacion/04-plan-implementacion.md).
 
 ## Requisitos
 
@@ -33,7 +39,7 @@ con timeline y ficha de matrícula imprimible. Resta F8 (despliegue) del
    npm install
    ```
 
-2. **Variables de entorno**: creá un archivo `.env` en la raíz con estos valores
+2. **Variables de entorno**: crea un archivo `.env` en la raíz con estos valores
    (defaults del stack local, sin secretos reales):
 
    ```bash
@@ -90,7 +96,7 @@ con timeline y ficha de matrícula imprimible. Resta F8 (despliegue) del
 
    Abrir [http://localhost:3000](http://localhost:3000).
 
-**Verificación esperada (login real):** en `/login` entrá con cualquier usuario
+**Verificación esperada (login real):** en `/login` entra con cualquier usuario
 demo (`admin@demo`, `academico@demo`, `registros@demo`, `tesoreria@demo`,
 `estudiante@demo`; contraseña `Demo1234!`). Cada rol cae en su área
 (`/admin`, `/academico`, `/registros`, `/tesoreria`, `/estudiante`) y un rol
@@ -114,7 +120,7 @@ con horarios.
 | `npm run db:migrate` | Aplica migraciones pendientes de Prisma (`migrate deploy`) |
 | `npm run db:reset` | Reinicializa la base local: `supabase db reset` + migraciones + semilla |
 | `npm run db:push:cloud` | Sincroniza el proyecto cloud con la base local: migraciones + datos (ver abajo) |
-| `npm run db:seed:cloud` | Siembra el Auth del cloud (usuarios demo) y relinkeá `app_user` (ver abajo) |
+| `npm run db:seed:cloud` | Siembra el Auth del cloud (usuarios demo) y relinkea `app_user` (ver abajo) |
 | `npm run lint` | ESLint |
 | `npx prisma studio` | Explorar la base desde la UI de Prisma |
 
@@ -133,8 +139,8 @@ el transaction pooler (6543).
 **El login no se arregla con eso solo**: Supabase Auth (usuarios y
 contraseñas) vive en el esquema `auth` de cada proyecto, que la copia no
 toca, y `app_user.authUserId` queda apuntando a UUIDs locales. Después de
-cada `db:push:cloud` corré `npm run db:seed:cloud`, que crea/restaura los
-usuarios demo en el Auth del cloud vía Admin API (idempotente) y relinkeá
+cada `db:push:cloud` corre `npm run db:seed:cloud`, que crea/restaura los
+usuarios demo en el Auth del cloud vía Admin API (idempotente) y relinkea
 `app_user` por email. Requiere `CLOUD_SUPABASE_URL` y
 `CLOUD_SERVICE_ROLE_KEY` en `.env` (Dashboard → Project Settings → API).
 
@@ -298,7 +304,7 @@ Rama: `feat/f6-pagos`. Orden sugerido, de mayor a menor riesgo:
 5. **UI** — `/banco-demo` (server action que firma con el secreto y POSTea
    por HTTP real al webhook), `/tesoreria` (listado read-only con filtros),
    y el código de pago visible en la ficha de matrícula del estudiante y de
-   Registraduría.
+   Registros.
 6. **Migración** — `prisma/migrations/20261211183908_payment_retry_1n`:
    `payment.enrollmentId` pierde el unique (1:N por reintento) y gana índice
    común; `paymentCode` sigue único.

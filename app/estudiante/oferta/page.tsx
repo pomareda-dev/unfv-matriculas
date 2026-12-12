@@ -1,3 +1,5 @@
+import { WarningCircle } from '@phosphor-icons/react/dist/ssr'
+
 import { TERM_STATUS_LABELS, formatTermDate, formatTermFee } from '@/app/academico/ciclos/term-format'
 import { TermOffer } from '@/app/components/term-offer'
 import { prisma } from '@/app/lib/db'
@@ -8,6 +10,10 @@ import {
   resolveDefaultTerm,
 } from '@/app/lib/oferta'
 import { getSessionUser } from '@/app/lib/session'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { NativeSelect } from '@/components/ui/native-select'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +23,7 @@ function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
 }
 
-/** Positive integer id from a query param; null when absent or garbage. */
+/** Id entero positivo desde un parámetro de la URL; null si falta o no sirve. */
 function parseId(value: string | undefined): bigint | null {
   if (value === undefined || !/^\d+$/.test(value)) return null
   return BigInt(value)
@@ -63,29 +69,39 @@ export default async function OfertaPage({ searchParams }: { searchParams: Searc
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-bold text-gray-900">Oferta académica</h1>
-      </div>
+      <header className="flex flex-col gap-1">
+        <p className="type-caption font-semibold uppercase tracking-wide text-muted-foreground">
+          Área del estudiante
+        </p>
+        <h1 className="type-display-2">Oferta académica</h1>
+        <p className="type-caption text-muted-foreground">
+          Secciones publicadas por escuela, con horarios y vacantes libres.
+        </p>
+      </header>
 
       {student === null && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          No encontramos tu registro de estudiante vinculado a esta cuenta, así
-          que mostramos la oferta de todas las escuelas. Escribí a Registraduría
-          para regularizar tu registro.
-        </p>
+        <Alert>
+          <WarningCircle />
+          <AlertTitle>Sin registro de estudiante</AlertTitle>
+          <AlertDescription>
+            No encontramos tu registro de estudiante vinculado a esta cuenta, así
+            que mostramos la oferta de todas las escuelas. Escribe a Registros
+            para regularizar tu registro.
+          </AlertDescription>
+        </Alert>
       )}
 
       {terms.length > 0 ? (
         <form
           method="get"
-          className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-4"
+          className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-card p-4"
         >
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium text-gray-700">Escuela</span>
-            <select
+          <Field className="max-w-xs">
+            <FieldLabel htmlFor="escuela">Escuela</FieldLabel>
+            <NativeSelect
+              id="escuela"
               name="escuela"
               defaultValue={selectedSchoolValue}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
             >
               <option value="todas">Todas las escuelas</option>
               {schools.map((school) => (
@@ -93,40 +109,39 @@ export default async function OfertaPage({ searchParams }: { searchParams: Searc
                   {school.name}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium text-gray-700">Ciclo</span>
-            <select
+            </NativeSelect>
+          </Field>
+
+          <Field className="max-w-xs">
+            <FieldLabel htmlFor="ciclo">Ciclo</FieldLabel>
+            <NativeSelect
+              id="ciclo"
               name="ciclo"
               defaultValue={selectedTerm !== null ? selectedTerm.id.toString() : ''}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
             >
               {terms.map((t) => (
                 <option key={t.id.toString()} value={t.id.toString()}>
                   {t.code} — {TERM_STATUS_LABELS[t.status]}
                 </option>
               ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
-          >
+            </NativeSelect>
+          </Field>
+
+          <Button type="submit" variant="outline">
             Consultar
-          </button>
+          </Button>
         </form>
       ) : (
-        <p className="rounded-xl border border-dashed border-gray-300 bg-white px-4 py-6 text-center text-sm text-gray-500">
-          Todavía no hay oferta académica publicada. Volvé a consultar cuando
-          Académico registre secciones de un ciclo.
+        <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center type-body text-muted-foreground">
+          Todavía no hay oferta académica publicada. Vuelve a consultar cuando el
+          área académica registre secciones de un ciclo.
         </p>
       )}
 
       {selectedTerm !== null && (
-        <p className="text-sm text-gray-600">
+        <p className="type-caption text-muted-foreground">
           Mostrando el ciclo{' '}
-          <span className="font-semibold text-gray-900">{selectedTerm.code}</span>{' '}
+          <span className="font-semibold text-foreground">{selectedTerm.code}</span>{' '}
           ({TERM_STATUS_LABELS[selectedTerm.status]}), matrícula del{' '}
           {formatTermDate(selectedTerm.enrollmentStart)} al{' '}
           {formatTermDate(selectedTerm.enrollmentEnd)}, importe{' '}
@@ -135,16 +150,21 @@ export default async function OfertaPage({ searchParams }: { searchParams: Searc
       )}
 
       {selectedTerm !== null && (
-        <form method="get" action="/estudiante/matricula" className="flex flex-col gap-4">
+        <form
+          method="get"
+          action="/estudiante/matricula"
+          className="flex flex-col gap-4"
+        >
           <input type="hidden" name="ciclo" value={selectedTerm.id.toString()} />
           <TermOffer sections={sections} selectable={student !== null} />
           {student !== null && (
-            <button
-              type="submit"
-              className="self-start rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-            >
-              Matricularme con esta selección
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-accent px-4 py-3">
+              <p className="type-caption text-foreground">
+                Marca tus secciones y confirma la matrícula: el importe y las
+                vacantes se validan en el servidor.
+              </p>
+              <Button type="submit">Matricularme con esta selección</Button>
+            </div>
           )}
         </form>
       )}

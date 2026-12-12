@@ -22,7 +22,7 @@ export async function signIn(
   const password = String(formData.get('password') ?? '')
 
   if (email === '' || password === '') {
-    return { error: 'Ingresá tu correo y contraseña.' }
+    return { error: 'Ingresa tu correo y contraseña.' }
   }
 
   const supabase = await createSupabaseServerClient()
@@ -32,7 +32,7 @@ export async function signIn(
   })
 
   if (error !== null || data.user === null) {
-    return { error: 'Credenciales inválidas. Revisá tu correo y contraseña.' }
+    return { error: 'Credenciales no válidas. Revisa tu correo y contraseña.' }
   }
 
   const appUser = await prisma.appUser.findUnique({
@@ -44,7 +44,7 @@ export async function signIn(
     await supabase.auth.signOut()
     return {
       error:
-        'Tu cuenta no tiene un rol activo asignado. Contactá al administrador.',
+        'Tu cuenta no tiene un rol activo asignado. Contacta al administrador.',
     }
   }
 
