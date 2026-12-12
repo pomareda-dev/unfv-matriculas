@@ -58,6 +58,10 @@ en toda la superficie, y despliegue a Supabase prod + Vercel con smoke test fina
   restante (base ee25d32 → HEAD: rediseños W1/W2/W3, comentarios, docs, fixes): assess nativo
   **riesgo medio, reviewDue false (under_budget)** — sin revisión debida; cubierto por suite
   127/127, TSC, chequeo responsive por rol (6 anchos del DS) y detector impeccable limpio.
+  Delta final (58762aa → deb4582: registro L6 + smoke-test.mjs + README): assess nativo riesgo
+  **medio, reviewDue false (under_budget)**; el smoke script se verificó ejecutándolo 8/8 verde
+  contra la URL de producción. Cadena de disposiciones completa para todos los commits de la
+  rama.
 - [x] T9 | S2 | Smoke test del flujo completo contra la URL de Vercel
   (`scripts/smoke-test.mjs`): 8/8 verde — login (student08@demo) → oferta → 2 secciones →
   confirmación → código `UNFV-20261-20230008` · S/ 350.00 → banco demo → webhook → CONFIRMED →
